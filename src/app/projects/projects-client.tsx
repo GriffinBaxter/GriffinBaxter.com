@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { languageBadgeColour } from "../../components/post/post-header";
+import { categoryBadgeClasses } from "../../components/category-badge";
 import ProjectCard from "../../components/post/project/project-card";
 import type { Category, PostDetails } from "../../models";
 import { motion } from "motion/react";
@@ -24,9 +24,8 @@ export default function ProjectsClient({ categories, projects }: Props) {
             whileHover={{ scale: 1.075 }}
             whileTap={{ scale: 0.925 }}
             key={category.slug}
-            className={`badge badge-lg ${
-              languageBadgeColour[category.slug] as string
-            } m-1 drop-shadow ${
+            type="button"
+            className={`${categoryBadgeClasses(category.slug, "lg")} m-1 cursor-pointer drop-shadow ${
               selectedCategory && selectedCategory !== category.slug
                 ? "opacity-25"
                 : ""

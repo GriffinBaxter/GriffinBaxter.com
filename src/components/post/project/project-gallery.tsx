@@ -24,15 +24,18 @@ export default function ProjectGallery({ images }: Props) {
     );
   }, [currentSlide, numberOfSlides]);
 
+  const paginationButtonClasses =
+    "-ml-px inline-flex h-8 w-8 items-center justify-center border border-base-content/20 bg-base-200 text-xs font-semibold text-base-content transition-colors first:ml-0 hover:bg-base-300 sm:h-10 sm:w-12 sm:text-sm";
+
   return (
     <>
-      <div className="carousel w-full overflow-x-hidden pt-6">
+      <div className="flex w-full snap-x snap-mandatory overflow-x-hidden pt-6">
         {images.map((imageId, slideNumber) => {
           return (
             <div
               id={`slide${slideNumber.toString()}`}
               key={imageId}
-              className="relative carousel-item aspect-video w-full"
+              className="relative flex aspect-video w-full shrink-0 snap-start"
             >
               <Image
                 className="mx-auto max-h-168.75"
@@ -50,9 +53,10 @@ export default function ProjectGallery({ images }: Props) {
         })}
       </div>
       {numberOfSlides > 1 && (
-        <div className="join flex w-full flex-wrap justify-center pt-4">
+        <div className="flex w-full flex-wrap justify-center pt-4">
           <button
-            className="btn join-item w-8 btn-sm sm:w-12 sm:btn-md"
+            aria-label="Previous slide"
+            className={`${paginationButtonClasses} rounded-l-field`}
             onClick={() => {
               const newSlide =
                 currentSlide > 0 ? currentSlide - 1 : numberOfSlides - 1;
@@ -69,7 +73,8 @@ export default function ProjectGallery({ images }: Props) {
               return (
                 <button
                   key={index}
-                  className="btn btn-disabled join-item w-8 btn-sm sm:w-12 sm:btn-md"
+                  disabled
+                  className={`${paginationButtonClasses} border-transparent bg-base-content/10 text-base-content/20`}
                 >
                   ...
                 </button>
@@ -78,7 +83,11 @@ export default function ProjectGallery({ images }: Props) {
               return (
                 <button
                   key={index}
-                  className={`btn join-item w-8 btn-sm sm:w-12 sm:btn-md ${slideNumber === currentSlide ? "btn-active" : ""}`}
+                  aria-label={`Go to slide ${(slideNumber + 1).toString()}`}
+                  aria-current={slideNumber === currentSlide}
+                  className={`${paginationButtonClasses} ${
+                    slideNumber === currentSlide ? "bg-base-300" : ""
+                  }`}
                   onClick={() => {
                     document
                       .getElementById(`slide${slideNumber.toString()}`)
@@ -92,7 +101,8 @@ export default function ProjectGallery({ images }: Props) {
             }
           })}
           <button
-            className="btn join-item w-8 btn-sm sm:w-12 sm:btn-md"
+            aria-label="Next slide"
+            className={`${paginationButtonClasses} rounded-r-field`}
             onClick={() => {
               const newSlide =
                 currentSlide < numberOfSlides - 1 ? currentSlide + 1 : 0;

@@ -15,16 +15,22 @@ const navigationPageDetails: Record<
   [NavigationPage.Contact]: { title: "Contact", href: "/contact" },
 };
 
-const navbarLink = (page: NavigationPage, currentPage: NavigationPage) => {
+const navbarLink = (
+  page: NavigationPage,
+  currentPage: NavigationPage,
+  mobile = false,
+) => {
   return (
     <li>
       <Link
         href={navigationPageDetails[page].href}
-        className={
+        className={`block rounded-field transition-colors ${
+          mobile ? "px-2 py-1 text-xs leading-normal" : "px-3 py-1.5 text-sm"
+        } ${
           page === currentPage
-            ? "text-blue-900 md:text-blue-100"
-            : "max-md:text-gray-500"
-        }
+            ? "text-blue-900 md:text-blue-100 dark:text-blue-100"
+            : "text-gray-500 hover:bg-base-content/10 md:text-neutral-content/80 md:hover:text-neutral-content dark:text-neutral-content/80 dark:hover:text-neutral-content"
+        }`}
       >
         {navigationPageDetails[page].title}
       </Link>
@@ -37,31 +43,27 @@ interface Props {
 }
 
 export default function Navbar({ currentPage }: Props) {
-  const links = (
-    <ul
-      tabIndex={0}
-      className="menu dropdown-content z-1 w-52 menu-sm rounded-box bg-base-100 px-1 max-md:dropdown-content max-md:shadow-sm md:menu-horizontal md:w-auto md:menu-md md:bg-transparent"
-    >
-      {navbarLink(NavigationPage.Home, currentPage)}
-      {navbarLink(NavigationPage.Projects, currentPage)}
-      {navbarLink(NavigationPage.Contact, currentPage)}
+  const links = (className: string, mobile = false) => (
+    <ul className={className}>
+      {navbarLink(NavigationPage.Home, currentPage, mobile)}
+      {navbarLink(NavigationPage.Projects, currentPage, mobile)}
+      {navbarLink(NavigationPage.Contact, currentPage, mobile)}
     </ul>
   );
 
   return (
     <div className="mb-10 w-full bg-neutral">
-      <div className="navbar mx-auto max-w-300 bg-neutral text-neutral-content">
-        <div className="flex-1">
-          <Link href="/" className="btn btn-ghost text-xl">
+      <div className="mx-auto flex min-h-16 max-w-300 items-center gap-2 bg-neutral p-2 text-neutral-content">
+        <div className="flex flex-1">
+          <Link
+            href="/"
+            className="inline-flex h-10 items-center rounded-field px-4 text-xl font-semibold text-neutral-content transition-colors hover:bg-white/10"
+          >
             Griffin Baxter
           </Link>
         </div>
-        <div className="dropdown dropdown-left flex-none md:hidden">
-          <summary
-            tabIndex={0}
-            role="button"
-            className="btn btn-circle btn-ghost"
-          >
+        <details className="relative flex-none md:hidden">
+          <summary className="flex size-10 cursor-pointer list-none items-center justify-center rounded-full text-neutral-content transition-colors hover:bg-white/10 [&::-webkit-details-marker]:hidden">
             <svg
               xmlns="http://www.w3.org/2000/svg"
               className="h-5 w-5"
@@ -77,9 +79,14 @@ export default function Navbar({ currentPage }: Props) {
               />
             </svg>
           </summary>
-          {links}
+          {links(
+            "absolute top-0 right-full z-50 flex w-52 flex-col rounded-box bg-base-100 p-2 text-base-content shadow-sm",
+            true,
+          )}
+        </details>
+        <div className="hidden flex-none md:block">
+          {links("flex items-center gap-1")}
         </div>
-        <div className="flex-none max-md:hidden">{links}</div>
       </div>
     </div>
   );

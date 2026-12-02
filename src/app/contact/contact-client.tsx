@@ -52,9 +52,12 @@ export default function ContactClient() {
         method="POST"
         className="pt-8"
       >
-        <fieldset className="fieldset w-full rounded-box border border-base-300 bg-base-200 p-4">
+        <fieldset className="grid w-full gap-1.5 rounded-box border border-base-300 bg-base-200 p-4 text-xs">
           {onSuccessPage ? (
-            <div role="alert" className="alert alert-success">
+            <div
+              role="alert"
+              className="flex items-center gap-4 rounded-box border border-success bg-success px-4 py-3 text-sm text-success-content"
+            >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 className="h-6 w-6 shrink-0 stroke-current"
@@ -72,39 +75,47 @@ export default function ContactClient() {
             </div>
           ) : (
             <>
-              <label htmlFor="name" className="floating-label pb-2">
+              <label htmlFor="name" className="relative block">
                 <input
                   id="name"
                   type="text"
                   name="name"
-                  placeholder="Name"
-                  className="input input-lg"
+                  placeholder=" "
+                  className="peer h-12 w-full rounded-field border border-base-content/20 bg-base-100 px-3 text-lg text-base-content outline-none placeholder:text-transparent focus:border-base-content focus:outline-2 focus:outline-offset-2 focus:outline-base-content"
                   required
                 />
-                <span>Name</span>
+                <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 bg-base-100 px-1 text-lg text-base-content/50 transition-all peer-focus:top-0 peer-focus:text-xs peer-focus:text-base-content peer-[&:not(:placeholder-shown)]:top-0 peer-[&:not(:placeholder-shown)]:text-xs peer-[&:not(:placeholder-shown)]:text-base-content">
+                  Name
+                </span>
               </label>
-              <label htmlFor="email" className="floating-label pb-2">
+              <label htmlFor="email" className="relative block">
                 <input
                   id="email"
                   type="email"
                   name="email"
-                  placeholder="Email"
-                  className="input input-lg"
+                  placeholder=" "
+                  className="peer h-12 w-full rounded-field border border-base-content/20 bg-base-100 px-3 text-lg text-base-content outline-none placeholder:text-transparent focus:border-base-content focus:outline-2 focus:outline-offset-2 focus:outline-base-content"
                   required
                 />
-                <span>Email</span>
+                <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 bg-base-100 px-1 text-lg text-base-content/50 transition-all peer-focus:top-0 peer-focus:text-xs peer-focus:text-base-content peer-[&:not(:placeholder-shown)]:top-0 peer-[&:not(:placeholder-shown)]:text-xs peer-[&:not(:placeholder-shown)]:text-base-content">
+                  Email
+                </span>
               </label>
-              <label htmlFor="message" className="floating-label pb-2">
+              <label htmlFor="message" className="relative block">
                 <textarea
                   id="message"
                   name="message"
-                  className="textarea h-48 textarea-lg"
-                  placeholder="Message"
+                  className="peer h-48 w-full rounded-field border border-base-content/20 bg-base-100 px-3 py-2 text-lg text-base-content outline-none placeholder:text-transparent focus:border-base-content focus:outline-2 focus:outline-offset-2 focus:outline-base-content"
+                  placeholder=" "
                   required
                 ></textarea>
-                <span>Message</span>
+                <span className="pointer-events-none absolute top-3 left-3 bg-base-100 px-1 text-lg text-base-content/50 transition-all peer-focus:top-0 peer-focus:-translate-y-1/2 peer-focus:text-xs peer-focus:text-base-content peer-[&:not(:placeholder-shown)]:top-0 peer-[&:not(:placeholder-shown)]:-translate-y-1/2 peer-[&:not(:placeholder-shown)]:text-xs peer-[&:not(:placeholder-shown)]:text-base-content">
+                  Message
+                </span>
               </label>
-              <button className="btn btn-neutral">Send Message</button>
+              <button className="h-10 w-full rounded-field bg-neutral px-4 text-sm font-semibold text-neutral-content transition hover:brightness-95 active:translate-y-px">
+                Send Message
+              </button>
               <input
                 type="hidden"
                 name="access_key"

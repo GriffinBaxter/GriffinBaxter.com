@@ -41,8 +41,11 @@ export default function Page() {
           Featured Projects
         </p>
         <HomeClient featuredProjects={featuredProjects} />
-        <Link href="projects" className="mx-auto my-2 sm:mx-0">
-          <button className="btn btn-info">View All Projects</button>
+        <Link
+          href="/projects"
+          className="my-2 inline-flex h-10 items-center justify-center rounded-field bg-info px-4 text-sm font-semibold text-info-content transition hover:brightness-95 active:translate-y-px"
+        >
+          View All Projects
         </Link>
       </main>
     </>
