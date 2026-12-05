@@ -1,4 +1,4 @@
-import { getAllProjects, getProjectSlugs } from "../../../project-content";
+import { getProject, getProjectSlugs } from "../../../project-content";
 import Post from "../../../components/post/post";
 import { generatePostMetadata } from "../../../components/metadata";
 
@@ -8,8 +8,7 @@ interface Props {
 
 export async function generateMetadata(props: Props) {
   const params = await props.params;
-  const allProjects = getAllProjects();
-  return generatePostMetadata(params.projectSlug, allProjects);
+  return generatePostMetadata(getProject(params.projectSlug));
 }
 
 export default async function Page(props: Props) {
@@ -21,3 +20,5 @@ export const generateStaticParams = () => {
   const slugs = getProjectSlugs();
   return slugs.map((slug) => ({ projectSlug: slug }));
 };
+
+export const dynamicParams = false;

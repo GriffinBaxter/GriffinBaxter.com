@@ -5,7 +5,7 @@ import CategoryBadge, { categoryColours } from "../../category-badge";
 import { uploadThingUrl } from "../../../images";
 import Image from "next/image";
 import Link from "next/link";
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 
 interface Props {
   postDetails: PostDetails;
@@ -16,24 +16,37 @@ export default function ProjectCard({
   postDetails,
   imageLoading = "lazy",
 }: Props) {
+  const shouldReduceMotion = useReducedMotion();
+
   return (
-    <motion.div whileHover={{ scale: 1.025 }} whileTap={{ scale: 0.975 }}>
-      <Link href={`projects/${postDetails.slug}`}>
-        <div className="flex max-w-96 flex-col overflow-hidden rounded-box bg-base-100 shadow-xl">
-          <figure className="flex items-center justify-center overflow-hidden">
+    <motion.div
+      className="h-full w-full"
+      whileHover={shouldReduceMotion ? undefined : { scale: 1.025 }}
+      whileTap={shouldReduceMotion ? undefined : { scale: 0.975 }}
+    >
+      <Link
+        href={`/projects/${postDetails.slug}`}
+        className="group block h-full w-full rounded-box focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+      >
+        <article className="flex h-full w-full max-w-96 flex-col overflow-hidden rounded-box border border-base-300/60 bg-base-100 shadow-xl">
+          <figure className="aspect-video w-full overflow-hidden bg-base-200">
             <Image
+              className="size-full object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none"
               src={uploadThingUrl(postDetails.featuredImage)}
-              alt="Project Image"
+              alt={postDetails.title}
               width={384}
               height={216}
+              sizes="(min-width: 1024px) 384px, (min-width: 768px) 45vw, 90vw"
               loading={imageLoading}
             />
           </figure>
           <div className="flex flex-1 flex-col gap-2 p-6 text-sm">
-            <h2 className="flex items-center gap-2 text-lg font-semibold">
+            <h2 className="text-lg font-semibold text-balance">
               {postDetails.title}
             </h2>
-            <p className="flex-1 font-semibold">{postDetails.excerpt}</p>
+            <p className="flex-1 font-semibold text-pretty">
+              {postDetails.excerpt}
+            </p>
             <div className="flex flex-wrap gap-2 pt-1">
               {postDetails.categories.map((category) =>
                 Object.keys(categoryColours).includes(category.slug) ? (
@@ -42,7 +55,7 @@ export default function ProjectCard({
               )}
             </div>
           </div>
-        </div>
+        </article>
       </Link>
     </motion.div>
   );

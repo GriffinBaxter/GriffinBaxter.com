@@ -1,48 +1,46 @@
 import { FaLinkedin, FaGithub, FaItchIo } from "react-icons/fa";
 import Link from "next/link";
-import { cookies } from "next/headers";
 import DarkModeToggle from "./dark-mode-toggle";
 
-export default async function FooterComponent() {
-  const isDarkModeCookie = (await cookies()).get("isDarkMode")?.value;
+const socialLinks = [
+  {
+    label: "LinkedIn",
+    href: "https://www.linkedin.com/in/griffinbaxter/",
+    Icon: FaLinkedin,
+  },
+  {
+    label: "GitHub",
+    href: "https://github.com/GriffinBaxter",
+    Icon: FaGithub,
+  },
+  {
+    label: "itch.io",
+    href: "https://griffinbaxter.itch.io/",
+    Icon: FaItchIo,
+  },
+] as const;
 
+export default function FooterComponent() {
   return (
-    <div className="mt-auto bg-neutral py-6 text-neutral-content">
-      <div className="container mx-auto flex max-w-300 flex-col items-center justify-between px-6 sm:flex-row">
-        <div className="flex items-center space-x-4">
-          <Link
-            aria-label="LinkedIn"
-            className="hover:text-white"
-            target="_blank"
-            href="https://www.linkedin.com/in/griffinbaxter/"
-            rel="noreferrer"
-          >
-            <FaLinkedin size={24} />
-          </Link>
-          <Link
-            aria-label="GitHub"
-            className="hover:text-white"
-            target="_blank"
-            href="https://github.com/GriffinBaxter"
-            rel="noreferrer"
-          >
-            <FaGithub size={24} />
-          </Link>
-          <Link
-            aria-label="itch.io"
-            className="hover:text-white"
-            target="_blank"
-            href="https://griffinbaxter.itch.io/"
-            rel="noreferrer"
-          >
-            <FaItchIo size={24} />
-          </Link>
-          <DarkModeToggle isDarkModeCookie={isDarkModeCookie} />
+    <footer className="mt-auto bg-neutral py-6 text-neutral-content">
+      <div className="container mx-auto flex max-w-300 flex-col items-center justify-between gap-4 px-6 sm:flex-row">
+        <div className="flex items-center gap-4">
+          {socialLinks.map(({ label, href, Icon }) => (
+            <Link
+              key={label}
+              aria-label={label}
+              className="rounded-field transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+              target="_blank"
+              href={href}
+              rel="noreferrer noopener"
+            >
+              <Icon size={24} aria-hidden="true" />
+            </Link>
+          ))}
+          <DarkModeToggle />
         </div>
-        <p className="mt-4 text-sm sm:mt-0">
-          © {new Date().getFullYear()} Griffin Baxter
-        </p>
+        <p className="text-sm">© {new Date().getFullYear()} Griffin Baxter</p>
       </div>
-    </div>
+    </footer>
   );
 }

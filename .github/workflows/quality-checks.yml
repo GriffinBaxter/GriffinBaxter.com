@@ -32,3 +32,8 @@ jobs:
 
       - name: Check formatting
         run: npm run format
+
+      - name: Typecheck
+        run: npm run typecheck
+        env:
+          SKIP_ENV_VALIDATION: "1"

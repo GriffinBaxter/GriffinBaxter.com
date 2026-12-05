@@ -8,18 +8,24 @@
     "dev": "next dev --turbo",
     "content:fetch": "node scripts/fetch-content.mjs",
     "lint": "eslint .",
+    "typegen": "next typegen",
+    "typecheck": "npm run typegen && tsc --noEmit",
+    "check": "npm run format && npm run lint && npm run typecheck",
     "start": "next start",
     "format": "prettier --check .",
     "format:fix": "prettier --write ."
   },
   "dependencies": {
     "@kaliber/pagination": "^1.0.1",
+    "@vercel/analytics": "^2.0.1",
+    "@vercel/speed-insights": "^2.1.1",
     "dotenv": "^18.0.10",
     "gray-matter": "^4.0.3",
     "marked": "^18.3.0",
     "motion": "^14.14.0",
     "next": "^16.4.6",
     "react": "19.3.1",
+    "react-dom": "19.3.1",
     "react-icons": "^5.7.0",
     "zod": "^4.6.5"
   },
@@ -30,19 +36,19 @@
     "@tailwindcss/typography": "^0.5.20",
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
-    "@vercel/analytics": "^2.0.1",
-    "@vercel/speed-insights": "^2.1.1",
     "eslint": "^10.16.0",
     "eslint-config-next": "^16.4.6",
     "prettier": "^3.10.1",
     "prettier-plugin-tailwindcss": "^0.8.1",
-    "react-dom": "19.3.1",
     "tailwindcss": "^4.1.6",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.65.0"
   },
   "overrides": {
     "postcss-selector-parser": "^6.1.6"
+  },
+  "engines": {
+    "node": ">=24"
   },
   "browserslist": [
     "last 2 versions",

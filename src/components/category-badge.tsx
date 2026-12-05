@@ -22,7 +22,10 @@ export const categoryBadgeClasses = (
   size: keyof typeof badgeSizes = "md",
 ) => {
   const colours =
-    categoryColours[slug] ?? "border-base-200 bg-base-100 text-base-content";
+    slug === "all"
+      ? "border-base-content/20 bg-base-200 text-base-content"
+      : (categoryColours[slug] ??
+        "border-base-200 bg-base-100 text-base-content");
 
   return `inline-flex shrink-0 items-center justify-center gap-2 rounded-selector border font-normal ${badgeSizes[size]} ${colours}`;
 };

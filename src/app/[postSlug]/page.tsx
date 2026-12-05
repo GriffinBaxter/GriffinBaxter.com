@@ -22,3 +22,5 @@ export const generateStaticParams = () => {
   const slugs = getProjectSlugs();
   return slugs.map((slug) => ({ postSlug: slug }));
 };
+
+export const dynamicParams = false;

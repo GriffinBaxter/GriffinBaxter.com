@@ -6,6 +6,7 @@ import { z } from "zod";
 import type { PostDetails } from "./models";
 import { uploadThingUrl } from "./images";
 import { rawHtmlDivider } from "./components/divider";
+import { parseNzDate } from "./format";
 
 const CONTENT_DIR = path.join(process.cwd(), "src", "content");
 
@@ -21,13 +22,10 @@ const frontmatterSchema = z.object({
   date: z
     .union([z.string(), z.date()])
     .refine(
-      (date) =>
-        !Number.isNaN(date instanceof Date ? date.getTime() : Date.parse(date)),
+      (date) => !Number.isNaN(parseNzDate(date).getTime()),
       "Expected a valid date",
     )
-    .transform((date) =>
-      date instanceof Date ? date.toISOString() : new Date(date).toISOString(),
-    ),
+    .transform((date) => parseNzDate(date).toISOString()),
   featuredImage: z.string().min(1),
   categories: z.array(
     z.object({
@@ -38,13 +36,7 @@ const frontmatterSchema = z.object({
   gallery: z.array(z.string().min(1)).default([]),
 });
 
-interface ContentEntry {
-  project: PostDetails;
-  html: string;
-  gallery: string[];
-}
-
-function createMarkedParser() {
+function renderMarkdown(markdown: string): string {
   const instance = new Marked();
 
   instance.use({
@@ -54,13 +46,16 @@ function createMarkedParser() {
         token: Tokens.Link,
       ) {
         const text = this.parser.parseInline(token.tokens);
-        return `<a class="wrap-break-word underline text-blue-600 hover:text-blue-800" target="_blank" rel="noreferrer noopener" href="${token.href}">${text}</a>`;
+        const target = token.href.startsWith("http")
+          ? ' target="_blank" rel="noreferrer noopener"'
+          : "";
+        return `<a class="wrap-break-word underline underline-offset-4 text-blue-600 transition-colors hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300" href="${token.href}"${target}>${text}</a>`;
       },
       image(token: Tokens.Image) {
-        const rawSrc = token.href;
-        const fileId = rawSrc.startsWith("ut:") ? rawSrc.slice(3) : rawSrc;
-        const src = rawSrc.startsWith("ut:") ? uploadThingUrl(fileId) : rawSrc;
-        return `<img src="${src}" alt="${token.text || "Post Image"}" />`;
+        const src = token.href.startsWith("ut:")
+          ? uploadThingUrl(token.href.slice(3))
+          : token.href;
+        return `<img src="${src}" alt="${token.text || "Post image"}" loading="lazy" decoding="async" />`;
       },
       hr() {
         return rawHtmlDivider;
@@ -68,18 +63,12 @@ function createMarkedParser() {
     },
   });
 
-  return instance;
+  return instance.parse(markdown) as string;
 }
 
-const markdownParser = createMarkedParser();
+let cachedContent: ProjectPost[] | null = null;
 
-export function renderMarkdown(markdown: string): string {
-  return markdownParser.parse(markdown) as string;
-}
-
-let cachedContent: ContentEntry[] | null = null;
-
-function getContent(): ContentEntry[] {
+function getContent(): ProjectPost[] {
   if (cachedContent) return cachedContent;
   if (!fs.existsSync(CONTENT_DIR)) {
     throw new Error(`Markdown content directory not found: ${CONTENT_DIR}`);
@@ -95,7 +84,7 @@ function getContent(): ContentEntry[] {
 
   cachedContent = fileNames
     .map((fileName) => {
-      const slug = fileName.replace(/\.md$/, "");
+      const slug = fileName.slice(0, -3);
       const { data, content } = matter(
         fs.readFileSync(path.join(CONTENT_DIR, fileName), "utf8"),
       );
@@ -138,12 +127,5 @@ export function getProjectSlugs(): string[] {
 }
 
 export function getProject(slug: string): ProjectPost | null {
-  const entry = getContent().find(({ project }) => project.slug === slug);
-  if (!entry) return null;
-
-  return {
-    project: entry.project,
-    html: entry.html,
-    gallery: entry.gallery,
-  };
+  return getContent().find(({ project }) => project.slug === slug) ?? null;
 }

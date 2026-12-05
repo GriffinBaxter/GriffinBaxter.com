@@ -2,35 +2,54 @@ import type { PostDetails } from "../../models";
 import { uploadThingUrl } from "../../images";
 import Image from "next/image";
 import CategoryBadge, { categoryColours } from "../category-badge";
+import { formatDate } from "../../format";
+import Link from "next/link";
 
 interface Props {
   postDetails: PostDetails;
+  readingMinutes: number;
 }
 
-export default function PostHeader({ postDetails }: Props) {
+export default function PostHeader({ postDetails, readingMinutes }: Props) {
   return (
-    <>
-      <p className="pt-10 text-center text-3xl font-bold sm:text-5xl md:text-7xl">
+    <header className="flex flex-col">
+      <h1 className="pt-10 text-center text-3xl font-bold text-balance sm:text-5xl md:text-6xl">
         {postDetails.title}
-      </p>
-      <p className="py-10 text-center text-2xl sm:text-3xl md:text-4xl">
+      </h1>
+      <p className="py-8 text-center text-xl text-pretty sm:text-2xl md:text-3xl">
         {postDetails.excerpt}
       </p>
-      <div className="mx-auto flex flex-wrap gap-6 pb-6">
+
+      <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 pb-6 text-sm text-base-content/70">
+        <time dateTime={postDetails.date}>{formatDate(postDetails.date)}</time>
+        <span aria-hidden="true">·</span>
+        <span>{readingMinutes.toString()} min read</span>
+      </div>
+
+      <div className="mx-auto flex flex-wrap justify-center gap-3 pb-6">
         {postDetails.categories.map((category) =>
           Object.keys(categoryColours).includes(category.slug) ? (
-            <CategoryBadge key={category.slug} category={category} size="lg" />
+            <Link
+              key={category.slug}
+              href={`/projects?category=${category.slug}`}
+              className="rounded-selector transition hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2"
+            >
+              <CategoryBadge category={category} size="lg" />
+            </Link>
           ) : null,
         )}
       </div>
+
       <Image
-        className="mx-auto py-3"
+        className="mx-auto h-auto w-full max-w-4xl rounded-box py-3"
         src={uploadThingUrl(postDetails.featuredImage)}
-        alt="Main Post Image"
-        width="1200"
-        height="675"
+        alt={postDetails.title}
+        width={1200}
+        height={675}
         loading="eager"
-      ></Image>
-    </>
+        fetchPriority="high"
+        sizes="(min-width: 1200px) 896px, 90vw"
+      />
+    </header>
   );
 }

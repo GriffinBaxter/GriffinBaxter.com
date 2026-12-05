@@ -12,8 +12,8 @@
   --color-base-300: oklch(93.268% 0.016 262.751);
   --color-base-content: oklch(41.886% 0.053 255.824);
 
-  --color-primary: oklch(56.86% 0.255 257.57);
-  --color-primary-content: oklch(91.372% 0.051 257.57);
+  --color-primary: oklch(50% 0.24 257.57);
+  --color-primary-content: oklch(98% 0.01 257.57);
   --color-secondary: oklch(42.551% 0.161 282.339);
   --color-secondary-content: oklch(88.51% 0.032 282.339);
   --color-accent: oklch(59.939% 0.191 335.171);
@@ -40,10 +40,10 @@
   --color-base-300: oklch(21.15% 0.012 254.09);
   --color-base-content: oklch(97.807% 0.029 256.847);
 
-  --color-primary: oklch(58% 0.233 277.117);
-  --color-primary-content: oklch(96% 0.018 272.314);
-  --color-secondary: oklch(65% 0.241 354.308);
-  --color-secondary-content: oklch(94% 0.028 342.258);
+  --color-primary: oklch(55% 0.233 277.117);
+  --color-primary-content: oklch(98% 0.01 272.314);
+  --color-secondary: oklch(52% 0.2 354.308);
+  --color-secondary-content: oklch(96% 0.02 342.258);
   --color-accent: oklch(77% 0.152 181.912);
   --color-accent-content: oklch(38% 0.063 188.416);
   --color-neutral: oklch(14% 0.005 285.823);
@@ -72,6 +72,26 @@
   [data-theme="dark"] {
     color-scheme: dark;
   }
+
+  ::selection {
+    background-color: var(--color-primary);
+    color: var(--color-primary-content);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
 }
 
 /*
@@ -93,7 +113,11 @@
 }
 
 .markdown-content img {
+  width: auto;
+  max-width: 100%;
   max-height: 42.1875rem;
+  margin-inline: auto;
+  border-radius: var(--radius-box);
   object-fit: contain;
 }
 
@@ -101,4 +125,13 @@
   aspect-ratio: 16 / 9;
   width: 100%;
   max-height: 42.1875rem;
+  border-radius: var(--radius-box);
+}
+
+.markdown-content :is(h2, h3, h4) {
+  scroll-margin-top: 1.5rem;
+}
+
+.markdown-content a {
+  text-underline-offset: 0.2em;
 }
