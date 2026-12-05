@@ -5,10 +5,13 @@ import { Marked, type Tokens } from "marked";
 import { z } from "zod";
 import type { PostDetails } from "./models";
 import { uploadThingUrl } from "./images";
+import {
+  applyPendingOverrides,
+  getContentDir,
+  isLocalContent,
+} from "./content-source";
 import { rawHtmlDivider } from "./components/divider";
 import { parseNzDate } from "./format";
-
-const CONTENT_DIR = path.join(process.cwd(), "src", "content");
 
 export interface ProjectPost {
   project: PostDetails;
@@ -54,7 +57,9 @@ function renderMarkdown(markdown: string): string {
       image(token: Tokens.Image) {
         const src = token.href.startsWith("ut:")
           ? uploadThingUrl(token.href.slice(3))
-          : token.href;
+          : token.href.startsWith("local:")
+            ? uploadThingUrl(token.href)
+            : token.href;
         return `<img src="${src}" alt="${token.text || "Post image"}" loading="lazy" decoding="async" />`;
       },
       hr() {
@@ -69,26 +74,33 @@ function renderMarkdown(markdown: string): string {
 let cachedContent: ProjectPost[] | null = null;
 
 function getContent(): ProjectPost[] {
-  if (cachedContent) return cachedContent;
-  if (!fs.existsSync(CONTENT_DIR)) {
-    throw new Error(`Markdown content directory not found: ${CONTENT_DIR}`);
+  const useCache = !isLocalContent();
+  if (useCache && cachedContent) return cachedContent;
+  const contentDir = getContentDir();
+  if (!fs.existsSync(contentDir)) {
+    throw new Error(`Markdown content directory not found: ${contentDir}`);
   }
 
   const fileNames = fs
-    .readdirSync(CONTENT_DIR)
+    .readdirSync(contentDir)
     .filter((fileName) => fileName.endsWith(".md"));
 
   if (fileNames.length === 0) {
-    throw new Error(`No Markdown files found in ${CONTENT_DIR}`);
+    throw new Error(`No Markdown files found in ${contentDir}`);
   }
 
-  cachedContent = fileNames
+  const content = fileNames
     .map((fileName) => {
       const slug = fileName.slice(0, -3);
-      const { data, content } = matter(
-        fs.readFileSync(path.join(CONTENT_DIR, fileName), "utf8"),
+      const parsed = matter(
+        fs.readFileSync(path.join(contentDir, fileName), "utf8"),
       );
-      const result = frontmatterSchema.safeParse(data);
+      const overridden = applyPendingOverrides(
+        slug,
+        parsed.data,
+        parsed.content,
+      );
+      const result = frontmatterSchema.safeParse(overridden.data);
 
       if (!result.success) {
         const issues = result.error.issues
@@ -97,11 +109,11 @@ function getContent(): ProjectPost[] {
         throw new Error(`Invalid frontmatter in ${fileName}: ${issues}`);
       }
 
-      if (!content.trim()) {
+      if (!overridden.content.trim()) {
         throw new Error(`Markdown body is empty in ${fileName}`);
       }
 
-      const html = renderMarkdown(content);
+      const html = renderMarkdown(overridden.content);
       if (!html.trim()) {
         throw new Error(`Markdown rendered to empty content in ${fileName}`);
       }
@@ -115,7 +127,8 @@ function getContent(): ProjectPost[] {
     })
     .sort((a, b) => Date.parse(b.project.date) - Date.parse(a.project.date));
 
-  return cachedContent;
+  if (useCache) cachedContent = content;
+  return content;
 }
 
 export function getAllProjects(): PostDetails[] {

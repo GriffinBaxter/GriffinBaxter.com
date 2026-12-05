@@ -4,6 +4,7 @@ import { getPagination } from "@kaliber/pagination";
 import { useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import { useReducedMotion } from "motion/react";
+import { uploadThingUrl } from "../../../images";
 
 interface Props {
   images: string[];
@@ -77,11 +78,7 @@ export default function ProjectGallery({ images, title }: Props) {
           >
             <Image
               className="mx-auto max-h-168.75"
-              src={
-                process.env.NEXT_PUBLIC_UPLOADTHING_APP_ID
-                  ? `https://${process.env.NEXT_PUBLIC_UPLOADTHING_APP_ID}.ufs.sh/f/${imageId}`
-                  : ""
-              }
+              src={uploadThingUrl(imageId)}
               alt={`${title} gallery image ${(slideNumber + 1).toString()}`}
               fill
               sizes="(min-width: 1200px) 1152px, 90vw"

@@ -3,6 +3,8 @@ import { Inter } from "next/font/google";
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import FooterComponent from "../components/footer";
+import { ContentRefresh } from "../components/content-refresh";
+import { LocalPreviewBadge } from "../components/local-preview-badge";
 import type { ReactNode } from "react";
 import type { Viewport } from "next";
 import { themeInitScript } from "../theme";
@@ -62,6 +64,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           {children}
           <FooterComponent />
         </div>
+        <ContentRefresh />
+        <LocalPreviewBadge />
         {isVercel ? (
           <>
             <Analytics />

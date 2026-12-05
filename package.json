@@ -6,6 +6,7 @@
     "prebuild": "npm run content:fetch",
     "build": "next build",
     "dev": "next dev --turbo",
+    "dev:local": "node scripts/dev-local.mjs",
     "content:fetch": "node scripts/fetch-content.mjs",
     "lint": "eslint .",
     "typegen": "next typegen",
