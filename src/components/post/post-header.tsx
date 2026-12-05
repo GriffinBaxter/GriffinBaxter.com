@@ -41,14 +41,14 @@ export default function PostHeader({ postDetails, readingMinutes }: Props) {
       </div>
 
       <Image
-        className="mx-auto h-auto w-full max-w-4xl rounded-box py-3"
+        className="mx-auto h-auto w-full rounded-box py-3"
         src={uploadThingUrl(postDetails.featuredImage)}
         alt={postDetails.title}
         width={1200}
         height={675}
         loading="eager"
         fetchPriority="high"
-        sizes="(min-width: 1200px) 896px, 90vw"
+        sizes="(min-width: 1200px) 1136px, calc(100vw - 4rem)"
       />
     </header>
   );
