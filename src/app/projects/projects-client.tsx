@@ -3,6 +3,10 @@
 import { useMemo } from "react";
 import { categoryBadgeClasses } from "../../components/category-badge";
 import ProjectCard from "../../components/post/project/project-card";
+import {
+  sortProjectsByActivity,
+  sortProjectsByPublished,
+} from "../../project-activity";
 import type { Category, PostDetails } from "../../models";
 import { motion, useReducedMotion } from "motion/react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -22,6 +26,8 @@ export default function ProjectsClient({ categories, projects }: Props) {
   )
     ? (categoryParam ?? undefined)
     : undefined;
+  const sortParam = searchParams.get("sort");
+  const sort = sortParam === "published" ? "published" : "activity";
   const shouldReduceMotion = useReducedMotion();
 
   const setSelectedCategory = (nextCategory: string | undefined) => {
@@ -30,6 +36,20 @@ export default function ProjectsClient({ categories, projects }: Props) {
       params.set("category", nextCategory);
     } else {
       params.delete("category");
+    }
+
+    const queryString = params.toString();
+    router.replace(queryString ? `${pathname}?${queryString}` : pathname, {
+      scroll: false,
+    });
+  };
+
+  const setSort = (nextSort: "activity" | "published") => {
+    const params = new URLSearchParams(searchParams.toString());
+    if (nextSort === "published") {
+      params.set("sort", "published");
+    } else {
+      params.delete("sort");
     }
 
     const queryString = params.toString();
@@ -48,6 +68,14 @@ export default function ProjectsClient({ categories, projects }: Props) {
           : true,
       ),
     [projects, selectedCategory],
+  );
+
+  const sortedProjects = useMemo(
+    () =>
+      [...filteredProjects].sort(
+        sort === "published" ? sortProjectsByPublished : sortProjectsByActivity,
+      ),
+    [filteredProjects, sort],
   );
 
   return (
@@ -94,14 +122,54 @@ export default function ProjectsClient({ categories, projects }: Props) {
         ))}
       </div>
 
+      <div className="flex w-full items-center justify-end gap-3 border-t border-base-300/50 pt-4">
+        <label
+          htmlFor="project-sort"
+          className="text-sm font-medium text-base-content/60"
+        >
+          Sort by
+        </label>
+        <div className="relative">
+          <select
+            id="project-sort"
+            aria-label="Sort projects"
+            value={sort}
+            onChange={(event) => {
+              setSort(
+                event.target.value === "published" ? "published" : "activity",
+              );
+            }}
+            className="h-10 min-w-44 cursor-pointer appearance-none rounded-field border border-base-300 bg-base-100 pr-9 pl-4 text-sm font-semibold text-base-content shadow-sm transition-colors hover:border-base-content/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          >
+            <option value="activity">Recent activity</option>
+            <option value="published">Published</option>
+          </select>
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-base-content/50"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            aria-hidden="true"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="2"
+              d="m6 9 6 6 6-6"
+            />
+          </svg>
+        </div>
+      </div>
+
       <motion.div
         layout
         initial={shouldReduceMotion ? false : { opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.3 }}
-        className="grid w-full grid-cols-1 gap-4 py-10 md:grid-cols-2 lg:grid-cols-3"
+        className="grid w-full grid-cols-1 gap-4 pt-6 pb-10 md:grid-cols-2 lg:grid-cols-3"
       >
-        {filteredProjects.map((project, index) => (
+        {sortedProjects.map((project, index) => (
           <motion.div
             layout
             key={project.slug}

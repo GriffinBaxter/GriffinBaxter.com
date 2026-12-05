@@ -10,6 +10,7 @@ import {
   getContentDir,
   isLocalContent,
 } from "./content-source";
+import { recentProjectBadge, sortProjectsByActivity } from "./project-activity";
 import { rawHtmlDivider } from "./components/divider";
 import { parseNzDate } from "./format";
 
@@ -19,25 +20,43 @@ export interface ProjectPost {
   gallery: string[];
 }
 
-const frontmatterSchema = z.object({
-  title: z.string().min(1),
-  excerpt: z.string().min(1),
-  date: z
-    .union([z.string(), z.date()])
-    .refine(
-      (date) => !Number.isNaN(parseNzDate(date).getTime()),
-      "Expected a valid date",
-    )
-    .transform((date) => parseNzDate(date).toISOString()),
-  featuredImage: z.string().min(1),
-  categories: z.array(
-    z.object({
-      name: z.string().min(1),
-      slug: z.string().min(1),
-    }),
-  ),
-  gallery: z.array(z.string().min(1)).default([]),
-});
+const frontmatterSchema = z
+  .object({
+    title: z.string().min(1),
+    excerpt: z.string().min(1),
+    date: z
+      .union([z.string(), z.date()])
+      .refine(
+        (date) => !Number.isNaN(parseNzDate(date).getTime()),
+        "Expected a valid date",
+      )
+      .transform((date) => parseNzDate(date).toISOString()),
+    updated: z
+      .union([z.string(), z.date()])
+      .refine(
+        (date) => !Number.isNaN(parseNzDate(date).getTime()),
+        "Expected a valid date",
+      )
+      .transform((date) => parseNzDate(date).toISOString())
+      .optional(),
+    featuredImage: z.string().min(1),
+    categories: z.array(
+      z.object({
+        name: z.string().min(1),
+        slug: z.string().min(1),
+      }),
+    ),
+    gallery: z.array(z.string().min(1)).default([]),
+  })
+  .superRefine((data, ctx) => {
+    if (data.updated && Date.parse(data.updated) < Date.parse(data.date)) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["updated"],
+        message: "Updated date must be on or after the published date",
+      });
+    }
+  });
 
 function renderMarkdown(markdown: string): string {
   const instance = new Marked();
@@ -89,6 +108,7 @@ function getContent(): ProjectPost[] {
     throw new Error(`No Markdown files found in ${contentDir}`);
   }
 
+  const now = Date.now();
   const content = fileNames
     .map((fileName) => {
       const slug = fileName.slice(0, -3);
@@ -119,13 +139,14 @@ function getContent(): ProjectPost[] {
       }
 
       const { gallery, ...metadata } = result.data;
+      const badge = recentProjectBadge(metadata.date, metadata.updated, now);
       return {
-        project: { slug, ...metadata },
+        project: { slug, ...metadata, badge },
         html,
         gallery,
       };
     })
-    .sort((a, b) => Date.parse(b.project.date) - Date.parse(a.project.date));
+    .sort((a, b) => sortProjectsByActivity(a.project, b.project));
 
   if (useCache) cachedContent = content;
   return content;

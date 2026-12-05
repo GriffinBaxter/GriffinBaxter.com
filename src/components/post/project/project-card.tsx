@@ -2,6 +2,7 @@
 
 import type { PostDetails } from "../../../models";
 import CategoryBadge, { categoryColours } from "../../category-badge";
+import ProjectBadge from "../../project-badge";
 import { uploadThingUrl } from "../../../images";
 import Image from "next/image";
 import Link from "next/link";
@@ -41,9 +42,14 @@ export default function ProjectCard({
             />
           </figure>
           <div className="flex flex-1 flex-col gap-2 p-6 text-sm">
-            <h2 className="text-lg font-semibold text-balance">
-              {postDetails.title}
-            </h2>
+            <div className="flex items-start justify-between gap-3">
+              <h2 className="text-lg font-semibold text-balance">
+                {postDetails.title}
+              </h2>
+              {postDetails.badge ? (
+                <ProjectBadge badge={postDetails.badge} />
+              ) : null}
+            </div>
             <p className="flex-1 font-semibold text-pretty">
               {postDetails.excerpt}
             </p>

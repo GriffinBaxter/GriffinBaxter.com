@@ -2,6 +2,7 @@ import type { PostDetails } from "../../models";
 import { uploadThingUrl } from "../../images";
 import Image from "next/image";
 import CategoryBadge, { categoryColours } from "../category-badge";
+import ProjectBadge from "../project-badge";
 import { formatDate } from "../../format";
 import Link from "next/link";
 
@@ -12,7 +13,16 @@ interface Props {
 export default function PostHeader({ postDetails }: Props) {
   return (
     <header className="flex flex-col">
-      <h1 className="pt-10 text-center text-3xl font-bold text-balance sm:text-5xl md:text-6xl">
+      {postDetails.badge ? (
+        <div className="flex justify-center pt-10">
+          <ProjectBadge badge={postDetails.badge} />
+        </div>
+      ) : null}
+      <h1
+        className={`${
+          postDetails.badge ? "pt-4" : "pt-10"
+        } text-center text-3xl font-bold text-balance sm:text-5xl md:text-6xl`}
+      >
         {postDetails.title}
       </h1>
       <p className="py-8 text-center text-xl text-pretty sm:text-2xl md:text-3xl">
@@ -20,7 +30,19 @@ export default function PostHeader({ postDetails }: Props) {
       </p>
 
       <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 pb-6 text-sm text-base-content/70">
-        <time dateTime={postDetails.date}>{formatDate(postDetails.date)}</time>
+        <time dateTime={postDetails.date}>
+          {postDetails.updated
+            ? `Published ${formatDate(postDetails.date)}`
+            : formatDate(postDetails.date)}
+        </time>
+        {postDetails.updated ? (
+          <>
+            <span aria-hidden="true">·</span>
+            <time dateTime={postDetails.updated}>
+              Updated {formatDate(postDetails.updated)}
+            </time>
+          </>
+        ) : null}
       </div>
 
       <div className="mx-auto flex flex-wrap justify-center gap-3 pb-6">
