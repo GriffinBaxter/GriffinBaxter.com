@@ -7,10 +7,9 @@ import Link from "next/link";
 
 interface Props {
   postDetails: PostDetails;
-  readingMinutes: number;
 }
 
-export default function PostHeader({ postDetails, readingMinutes }: Props) {
+export default function PostHeader({ postDetails }: Props) {
   return (
     <header className="flex flex-col">
       <h1 className="pt-10 text-center text-3xl font-bold text-balance sm:text-5xl md:text-6xl">
@@ -22,8 +21,6 @@ export default function PostHeader({ postDetails, readingMinutes }: Props) {
 
       <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 pb-6 text-sm text-base-content/70">
         <time dateTime={postDetails.date}>{formatDate(postDetails.date)}</time>
-        <span aria-hidden="true">·</span>
-        <span>{readingMinutes.toString()} min read</span>
       </div>
 
       <div className="mx-auto flex flex-wrap justify-center gap-3 pb-6">

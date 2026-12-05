@@ -74,15 +74,3 @@ export const parseNzDate = (value: string | Date): Date => {
 
 export const formatDate = (isoDate: string): string =>
   dateFormatter.format(new Date(isoDate));
-
-export const getReadingTime = (html: string): number => {
-  const text = html
-    .replace(/<[^>]*>/gu, " ")
-    .replace(/\s+/gu, " ")
-    .trim();
-
-  if (!text) return 1;
-
-  const wordCount = text.split(" ").length;
-  return Math.max(1, Math.ceil(wordCount / 200));
-};

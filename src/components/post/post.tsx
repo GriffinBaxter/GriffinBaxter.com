@@ -2,7 +2,6 @@ import Navbar, { NavigationPage } from "../../components/navbar";
 import { getProject } from "../../project-content";
 import PostClient from "./post-client";
 import { notFound } from "next/navigation";
-import { getReadingTime } from "../../format";
 import StructuredData from "../structured-data";
 import { uploadThingUrl } from "../../images";
 import { SITE_NAME, SITE_URL } from "../../site";
@@ -76,7 +75,6 @@ export default function Post({ postSlug }: Props) {
         html={projectPost.html}
         gallery={projectPost.gallery}
         post={projectPost.project}
-        readingMinutes={getReadingTime(projectPost.html)}
       />
     </>
   );

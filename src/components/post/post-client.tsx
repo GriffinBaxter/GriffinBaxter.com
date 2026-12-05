@@ -10,15 +10,9 @@ interface Props {
   html: string;
   gallery: string[];
   post: PostDetails;
-  readingMinutes: number;
 }
 
-export default function PostClient({
-  html,
-  gallery,
-  post,
-  readingMinutes,
-}: Props) {
+export default function PostClient({ html, gallery, post }: Props) {
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
     stiffness: 200,
@@ -56,7 +50,7 @@ export default function PostClient({
         </Link>
 
         <article>
-          <PostHeader postDetails={post} readingMinutes={readingMinutes} />
+          <PostHeader postDetails={post} />
           <div
             className="markdown-content prose max-w-none pt-2 sm:prose-lg md:prose-xl dark:prose-invert"
             dangerouslySetInnerHTML={{ __html: html }}
