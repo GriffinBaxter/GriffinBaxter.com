@@ -30,7 +30,7 @@ export default function Post({ postSlug }: Props) {
       url,
       ...(image ? { image } : {}),
       datePublished: project.date,
-      dateModified: project.date,
+      dateModified: project.updated ?? project.date,
       author: {
         "@type": "Person",
         name: SITE_NAME,

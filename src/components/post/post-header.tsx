@@ -1,9 +1,8 @@
 import type { PostDetails } from "../../models";
-import { uploadThingUrl } from "../../images";
+import { uploadThingUrl, isLocalPreview } from "../../images";
 import Image from "next/image";
 import CategoryBadge, { categoryColours } from "../category-badge";
 import ProjectBadge from "../project-badge";
-import { formatDate } from "../../format";
 import Link from "next/link";
 
 interface Props {
@@ -29,22 +28,6 @@ export default function PostHeader({ postDetails }: Props) {
         {postDetails.excerpt}
       </p>
 
-      <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 pb-6 text-sm text-base-content/70">
-        <time dateTime={postDetails.date}>
-          {postDetails.updated
-            ? `Published ${formatDate(postDetails.date)}`
-            : formatDate(postDetails.date)}
-        </time>
-        {postDetails.updated ? (
-          <>
-            <span aria-hidden="true">·</span>
-            <time dateTime={postDetails.updated}>
-              Updated {formatDate(postDetails.updated)}
-            </time>
-          </>
-        ) : null}
-      </div>
-
       <div className="mx-auto flex flex-wrap justify-center gap-3 pb-6">
         {postDetails.categories.map((category) =>
           Object.keys(categoryColours).includes(category.slug) ? (
@@ -68,6 +51,7 @@ export default function PostHeader({ postDetails }: Props) {
         loading="eager"
         fetchPriority="high"
         sizes="(min-width: 1200px) 1136px, calc(100vw - 4rem)"
+        unoptimized={isLocalPreview}
       />
     </header>
   );

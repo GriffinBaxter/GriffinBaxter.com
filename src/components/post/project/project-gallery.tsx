@@ -4,7 +4,7 @@ import { getPagination } from "@kaliber/pagination";
 import { useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import { useReducedMotion } from "motion/react";
-import { uploadThingUrl } from "../../../images";
+import { uploadThingUrl, isLocalPreview } from "../../../images";
 
 interface Props {
   images: string[];
@@ -83,6 +83,7 @@ export default function ProjectGallery({ images, title }: Props) {
               fill
               sizes="(min-width: 1200px) 1152px, 90vw"
               style={{ objectFit: "contain" }}
+              unoptimized={isLocalPreview}
             />
           </div>
         ))}

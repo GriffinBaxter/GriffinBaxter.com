@@ -3,7 +3,7 @@
 import type { PostDetails } from "../../../models";
 import CategoryBadge, { categoryColours } from "../../category-badge";
 import ProjectBadge from "../../project-badge";
-import { uploadThingUrl } from "../../../images";
+import { uploadThingUrl, isLocalPreview } from "../../../images";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
@@ -39,6 +39,7 @@ export default function ProjectCard({
               height={216}
               sizes="(min-width: 1024px) 384px, (min-width: 768px) 45vw, 90vw"
               loading={imageLoading}
+              unoptimized={isLocalPreview}
             />
           </figure>
           <div className="flex flex-1 flex-col gap-2 p-6 text-sm">
