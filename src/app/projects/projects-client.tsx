@@ -1,41 +1,124 @@
 "use client";
 
 import { useMemo } from "react";
-import { categoryBadgeClasses } from "../../components/category-badge";
 import ProjectCard from "../../components/post/project/project-card";
+import ProjectFilterBar, {
+  type ProjectSort,
+} from "../../components/project-filter-bar";
 import {
   sortProjectsByActivity,
   sortProjectsByPublished,
 } from "../../project-activity";
-import type { Category, PostDetails } from "../../models";
+import type { PostDetails, ProjectType } from "../../models";
+import { techGroupBySlug, type TechGroup } from "../../tech-groups";
 import { motion, useReducedMotion } from "motion/react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 interface Props {
-  categories: Category[];
   projects: PostDetails[];
+  techGroups: TechGroup[];
+  types: ProjectType[];
 }
 
-export default function ProjectsClient({ categories, projects }: Props) {
+function matchesTech(project: PostDetails, techSlugs: string[]): boolean {
+  if (techSlugs.length === 0) return true;
+
+  const categorySlugs = new Set(
+    project.categories.map((category) => category.slug),
+  );
+
+  return techSlugs.some((slug) => {
+    const group = techGroupBySlug.get(slug);
+
+    return (
+      group?.categorySlugs.some((categorySlug) =>
+        categorySlugs.has(categorySlug),
+      ) ?? false
+    );
+  });
+}
+
+function matchesType(project: PostDetails, typeSlugs: string[]): boolean {
+  if (typeSlugs.length === 0) return true;
+
+  return typeSlugs.some((slug) =>
+    project.types.some((type) => type.slug === slug),
+  );
+}
+
+export default function ProjectsClient({ projects, techGroups, types }: Props) {
   const searchParams = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
-  const categoryParam = searchParams.get("category");
-  const selectedCategory = categories.some(
-    (category) => category.slug === categoryParam,
-  )
-    ? (categoryParam ?? undefined)
-    : undefined;
-  const sortParam = searchParams.get("sort");
-  const sort = sortParam === "published" ? "published" : "activity";
   const shouldReduceMotion = useReducedMotion();
+  const search = searchParams.toString();
 
-  const setSelectedCategory = (nextCategory: string | undefined) => {
-    const params = new URLSearchParams(searchParams.toString());
-    if (nextCategory) {
-      params.set("category", nextCategory);
-    } else {
-      params.delete("category");
+  const validTech = useMemo(
+    () => new Set(techGroups.map((group) => group.slug)),
+    [techGroups],
+  );
+  const validTypes = useMemo(
+    () => new Set(types.map((type) => type.slug)),
+    [types],
+  );
+
+  const selectedTech = useMemo(() => {
+    const params = new URLSearchParams(search);
+
+    return [
+      ...new Set(params.getAll("tech").filter((slug) => validTech.has(slug))),
+    ];
+  }, [search, validTech]);
+
+  const selectedTypes = useMemo(() => {
+    const params = new URLSearchParams(search);
+
+    return [
+      ...new Set(params.getAll("type").filter((slug) => validTypes.has(slug))),
+    ];
+  }, [search, validTypes]);
+
+  const sortParam = new URLSearchParams(search).get("sort");
+  const sort: ProjectSort =
+    sortParam === "published" ? "published" : "activity";
+
+  const techOrder = useMemo(
+    () =>
+      new Map(techGroups.map((group, index) => [group.slug, index] as const)),
+    [techGroups],
+  );
+  const typeOrder = useMemo(
+    () => new Map(types.map((type, index) => [type.slug, index] as const)),
+    [types],
+  );
+
+  const replaceFilters = (
+    nextTech: string[],
+    nextTypes: string[],
+    nextSort: ProjectSort,
+  ) => {
+    const orderTech = (values: string[]) =>
+      [...values].sort(
+        (a, b) => (techOrder.get(a) ?? 0) - (techOrder.get(b) ?? 0),
+      );
+    const orderTypes = (values: string[]) =>
+      [...values].sort(
+        (a, b) => (typeOrder.get(a) ?? 0) - (typeOrder.get(b) ?? 0),
+      );
+
+    const params = new URLSearchParams(search);
+    params.delete("tech");
+    params.delete("type");
+    params.delete("sort");
+
+    for (const slug of orderTech(nextTech)) {
+      params.append("tech", slug);
+    }
+    for (const slug of orderTypes(nextTypes)) {
+      params.append("type", slug);
+    }
+    if (nextSort === "published") {
+      params.set("sort", "published");
     }
 
     const queryString = params.toString();
@@ -44,30 +127,38 @@ export default function ProjectsClient({ categories, projects }: Props) {
     });
   };
 
-  const setSort = (nextSort: "activity" | "published") => {
-    const params = new URLSearchParams(searchParams.toString());
-    if (nextSort === "published") {
-      params.set("sort", "published");
-    } else {
-      params.delete("sort");
-    }
+  const toggleTech = (slug: string) => {
+    const next = selectedTech.includes(slug)
+      ? selectedTech.filter((value) => value !== slug)
+      : [...selectedTech, slug];
 
-    const queryString = params.toString();
-    router.replace(queryString ? `${pathname}?${queryString}` : pathname, {
-      scroll: false,
-    });
+    replaceFilters(next, selectedTypes, sort);
+  };
+
+  const toggleType = (slug: string) => {
+    const next = selectedTypes.includes(slug)
+      ? selectedTypes.filter((value) => value !== slug)
+      : [...selectedTypes, slug];
+
+    replaceFilters(selectedTech, next, sort);
+  };
+
+  const clearFilters = () => {
+    replaceFilters([], [], sort);
+  };
+
+  const setSort = (nextSort: ProjectSort) => {
+    replaceFilters(selectedTech, selectedTypes, nextSort);
   };
 
   const filteredProjects = useMemo(
     () =>
-      projects.filter((project) =>
-        selectedCategory
-          ? project.categories.some(
-              (category) => category.slug === selectedCategory,
-            )
-          : true,
+      projects.filter(
+        (project) =>
+          matchesTech(project, selectedTech) &&
+          matchesType(project, selectedTypes),
       ),
-    [projects, selectedCategory],
+    [projects, selectedTech, selectedTypes],
   );
 
   const sortedProjects = useMemo(
@@ -78,110 +169,88 @@ export default function ProjectsClient({ categories, projects }: Props) {
     [filteredProjects, sort],
   );
 
+  const techCounts = useMemo(() => {
+    const base = projects.filter((project) =>
+      matchesType(project, selectedTypes),
+    );
+
+    return new Map(
+      techGroups.map((group) => [
+        group.slug,
+        base.filter((project) => matchesTech(project, [group.slug])).length,
+      ]),
+    );
+  }, [projects, selectedTypes, techGroups]);
+
+  const typeCounts = useMemo(() => {
+    const base = projects.filter((project) =>
+      matchesTech(project, selectedTech),
+    );
+
+    return new Map(
+      types.map((type) => [
+        type.slug,
+        base.filter((project) => matchesType(project, [type.slug])).length,
+      ]),
+    );
+  }, [projects, selectedTech, types]);
+
   return (
     <>
-      <div
-        role="group"
-        aria-label="Filter by technology"
-        className="flex w-full flex-wrap justify-center gap-3 py-8"
-      >
-        <motion.button
-          whileHover={shouldReduceMotion ? undefined : { scale: 1.075 }}
-          whileTap={shouldReduceMotion ? undefined : { scale: 0.925 }}
-          type="button"
-          aria-pressed={!selectedCategory}
-          className={`${categoryBadgeClasses("all", "lg")} cursor-pointer ${
-            selectedCategory ? "opacity-40 hover:opacity-70" : ""
-          }`}
-          onClick={() => {
-            setSelectedCategory(undefined);
-          }}
-        >
-          All
-        </motion.button>
-        {categories.map((category) => (
-          <motion.button
-            whileHover={shouldReduceMotion ? undefined : { scale: 1.075 }}
-            whileTap={shouldReduceMotion ? undefined : { scale: 0.925 }}
-            key={category.slug}
+      <ProjectFilterBar
+        techGroups={techGroups}
+        types={types}
+        selectedTech={selectedTech}
+        selectedTypes={selectedTypes}
+        techCounts={techCounts}
+        typeCounts={typeCounts}
+        sort={sort}
+        resultCount={sortedProjects.length}
+        totalCount={projects.length}
+        onToggleTech={toggleTech}
+        onToggleType={toggleType}
+        onClear={clearFilters}
+        onSortChange={setSort}
+      />
+
+      {sortedProjects.length === 0 ? (
+        <div className="mt-8 flex w-full flex-col items-center gap-3 rounded-box border border-dashed border-base-300 bg-base-200/40 px-6 py-16 text-center">
+          <p className="text-lg font-semibold">
+            No projects match these filters.
+          </p>
+          <p className="max-w-md text-sm text-base-content/60">
+            Try removing a tech or project type to widen the results.
+          </p>
+          <button
             type="button"
-            aria-pressed={selectedCategory === category.slug}
-            className={`${categoryBadgeClasses(category.slug, "lg")} cursor-pointer ${
-              selectedCategory && selectedCategory !== category.slug
-                ? "opacity-40 hover:opacity-70"
-                : ""
-            }`}
-            onClick={() => {
-              setSelectedCategory(
-                selectedCategory === category.slug ? undefined : category.slug,
-              );
-            }}
+            onClick={clearFilters}
+            className="mt-2 inline-flex h-10 items-center justify-center rounded-field bg-primary px-4 text-sm font-semibold text-primary-content transition-colors hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
-            {category.name}
-          </motion.button>
-        ))}
-      </div>
-
-      <div className="flex w-full items-center justify-end gap-3 border-t border-base-300/50 pt-4">
-        <label
-          htmlFor="project-sort"
-          className="text-sm font-medium text-base-content/60"
-        >
-          Sort by
-        </label>
-        <div className="relative">
-          <select
-            id="project-sort"
-            aria-label="Sort projects"
-            value={sort}
-            onChange={(event) => {
-              setSort(
-                event.target.value === "published" ? "published" : "activity",
-              );
-            }}
-            className="h-10 min-w-44 cursor-pointer appearance-none rounded-field border border-base-300 bg-base-100 pr-9 pl-4 text-sm font-semibold text-base-content shadow-sm transition-colors hover:border-base-content/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-          >
-            <option value="activity">Recent activity</option>
-            <option value="published">Published</option>
-          </select>
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-base-content/50"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            aria-hidden="true"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth="2"
-              d="m6 9 6 6 6-6"
-            />
-          </svg>
+            Clear filters
+          </button>
         </div>
-      </div>
-
-      <motion.div
-        layout
-        initial={shouldReduceMotion ? false : { opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.3 }}
-        className="grid w-full grid-cols-1 gap-4 pt-6 pb-10 md:grid-cols-2 lg:grid-cols-3"
-      >
-        {sortedProjects.map((project, index) => (
-          <motion.div
-            layout
-            key={project.slug}
-            className="h-full w-full max-w-sm justify-self-center md:justify-self-start"
-          >
-            <ProjectCard
-              postDetails={project}
-              imageLoading={index < 3 ? "eager" : "lazy"}
-            />
-          </motion.div>
-        ))}
-      </motion.div>
+      ) : (
+        <motion.div
+          layout
+          initial={shouldReduceMotion ? false : { opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.3 }}
+          className="grid w-full grid-cols-1 gap-4 pt-6 pb-10 md:grid-cols-2 lg:grid-cols-3"
+        >
+          {sortedProjects.map((project, index) => (
+            <motion.div
+              layout
+              key={project.slug}
+              className="h-full w-full max-w-sm justify-self-center md:justify-self-start"
+            >
+              <ProjectCard
+                postDetails={project}
+                imageLoading={index < 3 ? "eager" : "lazy"}
+              />
+            </motion.div>
+          ))}
+        </motion.div>
+      )}
     </>
   );
 }

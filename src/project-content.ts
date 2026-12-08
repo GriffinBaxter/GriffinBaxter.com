@@ -13,6 +13,7 @@ import {
 import { recentProjectBadge, sortProjectsByActivity } from "./project-activity";
 import { rawHtmlDivider } from "./components/divider";
 import { parseNzDate } from "./format";
+import { getProjectType, projectTypeSlugs } from "./project-types";
 
 export interface ProjectPost {
   project: PostDetails;
@@ -46,6 +47,13 @@ const frontmatterSchema = z
         slug: z.string().min(1),
       }),
     ),
+    types: z
+      .array(z.enum(projectTypeSlugs))
+      .min(1)
+      .refine(
+        (types) => new Set(types).size === types.length,
+        "Duplicate project types are not allowed",
+      ),
     gallery: z.array(z.string().min(1)).default([]),
   })
   .superRefine((data, ctx) => {
@@ -138,10 +146,15 @@ function getContent(): ProjectPost[] {
         throw new Error(`Markdown rendered to empty content in ${fileName}`);
       }
 
-      const { gallery, ...metadata } = result.data;
+      const { gallery, types, ...metadata } = result.data;
       const badge = recentProjectBadge(metadata.date, metadata.updated, now);
       return {
-        project: { slug, ...metadata, badge },
+        project: {
+          slug,
+          ...metadata,
+          types: types.map((type) => getProjectType(type)),
+          badge,
+        },
         html,
         gallery,
       };

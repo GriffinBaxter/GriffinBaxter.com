@@ -4,6 +4,8 @@ import { getAllProjects } from "../../project-content";
 import Divider from "../../components/divider";
 import ProjectsClient from "./projects-client";
 import { Suspense } from "react";
+import { techGroups } from "../../tech-groups";
+import { projectTypes } from "../../project-types";
 
 export const metadata = pageMetadata({
   title: "Projects",
@@ -12,15 +14,16 @@ export const metadata = pageMetadata({
 
 export default function Page() {
   const projects = getAllProjects();
-  const categories = [
-    ...new Map(
-      projects
-        .flatMap((project) => project.categories)
-        .map((item) => [item.slug, item]),
-    ).values(),
-  ]
-    .filter((category) => category.slug !== "projects")
-    .sort((a, b) => a.name.localeCompare(b.name));
+  const presentCategorySlugs = new Set(
+    projects.flatMap((project) =>
+      project.categories.map((category) => category.slug),
+    ),
+  );
+  const availableTechGroups = techGroups.filter((group) =>
+    group.categorySlugs.some((categorySlug) =>
+      presentCategorySlugs.has(categorySlug),
+    ),
+  );
 
   return (
     <>
@@ -39,7 +42,11 @@ export default function Page() {
             <p className="py-10 text-base-content/70">Loading projects…</p>
           }
         >
-          <ProjectsClient categories={categories} projects={projects} />
+          <ProjectsClient
+            techGroups={availableTechGroups}
+            types={projectTypes}
+            projects={projects}
+          />
         </Suspense>
       </main>
     </>

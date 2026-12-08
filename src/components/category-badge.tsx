@@ -2,7 +2,10 @@ import type { Category } from "../models";
 
 export const categoryColours: Record<string, string> = {
   c: "border-base-200 bg-base-100 text-base-content",
+  cpp: "border-base-200 bg-base-100 text-base-content",
   gdscript: "border-neutral bg-neutral text-neutral-content",
+  html: "border-error bg-error text-error-content",
+  css: "border-error bg-error text-error-content",
   "html-css": "border-error bg-error text-error-content",
   java: "border-accent bg-accent text-accent-content",
   javascript: "border-warning bg-warning text-warning-content",

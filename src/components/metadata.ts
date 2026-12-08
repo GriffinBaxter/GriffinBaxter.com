@@ -84,6 +84,9 @@ export const generatePostMetadata = (
     image: uploadThingUrl(project.featuredImage),
     type: "article",
     publishedTime: project.date,
-    keywords: project.categories.map((category) => category.name),
+    keywords: [
+      ...project.categories.map((category) => category.name),
+      ...project.types.map((type) => type.name),
+    ],
   });
 };

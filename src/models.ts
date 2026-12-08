@@ -3,6 +3,11 @@ export interface Category {
   slug: string;
 }
 
+export interface ProjectType {
+  name: string;
+  slug: string;
+}
+
 export type ProjectBadge = "new" | "updated";
 
 export interface PostDetails {
@@ -14,4 +19,5 @@ export interface PostDetails {
   updated?: string;
   badge: ProjectBadge | null;
   categories: Category[];
+  types: ProjectType[];
 }

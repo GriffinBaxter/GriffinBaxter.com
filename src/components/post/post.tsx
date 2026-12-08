@@ -36,8 +36,10 @@ export default function Post({ postSlug }: Props) {
         name: SITE_NAME,
         url: SITE_URL,
       },
-      keywords: project.categories.map((category) => category.name).join(", "),
-      genre: project.categories.map((category) => category.name),
+      keywords: [...project.categories, ...project.types]
+        .map((item) => item.name)
+        .join(", "),
+      genre: project.types.map((type) => type.name),
       inLanguage: "en-NZ",
     },
     {
