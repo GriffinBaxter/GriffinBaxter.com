@@ -1,8 +1,16 @@
 import "../styles/globals.css";
-import { Inter } from "next/font/google";
+import "../styles/base.css";
+import "../styles/shell.css";
+import "../styles/home.css";
+import "../styles/projects.css";
+import "../styles/project.css";
+import "../styles/about.css";
+import "../styles/contact.css";
+import "../styles/system.css";
+import "../styles/responsive.css";
+import { JetBrains_Mono, Space_Grotesk, Unbounded } from "next/font/google";
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/next";
-import FooterComponent from "../components/footer";
 import { ContentRefresh } from "../components/content-refresh";
 import { LocalPreviewBadge } from "../components/local-preview-badge";
 import type { ReactNode } from "react";
@@ -10,9 +18,21 @@ import type { Viewport } from "next";
 import { themeInitScript } from "../theme";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "../site";
 
-const inter = Inter({
+const unbounded = Unbounded({
   subsets: ["latin"],
-  variable: "--font-inter",
+  variable: "--font-unbounded",
+  display: "swap",
+});
+
+const spaceGrotesk = Space_Grotesk({
+  subsets: ["latin"],
+  variable: "--font-space-grotesk",
+  display: "swap",
+});
+
+const jetbrains = JetBrains_Mono({
+  subsets: ["latin"],
+  variable: "--font-jetbrains",
   display: "swap",
 });
 
@@ -40,8 +60,8 @@ export const metadata = {
 export const viewport: Viewport = {
   colorScheme: "light dark",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#1f2937" },
+    { media: "(prefers-color-scheme: light)", color: "#f4f2e9" },
+    { media: "(prefers-color-scheme: dark)", color: "#0e0e0e" },
   ],
 };
 
@@ -52,18 +72,14 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en-NZ" data-theme="light" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        <noscript>
+          <style>{`.site-reveal { opacity: 1; filter: none; transform: none; }`}</style>
+        </noscript>
       </head>
-      <body className={`${inter.variable} font-sans`}>
-        <div className="flex min-h-screen flex-col">
-          <a
-            href="#main-content"
-            className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-100 focus:rounded-field focus:bg-base-100 focus:px-4 focus:py-2 focus:text-base-content focus:shadow-lg"
-          >
-            Skip to content
-          </a>
-          {children}
-          <FooterComponent />
-        </div>
+      <body
+        className={`${unbounded.variable} ${spaceGrotesk.variable} ${jetbrains.variable}`}
+      >
+        {children}
         <ContentRefresh />
         <LocalPreviewBadge />
         {isVercel ? (

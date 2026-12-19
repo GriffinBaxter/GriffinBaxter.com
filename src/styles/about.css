@@ -1,0 +1,154 @@
+/* About */
+
+.site-about {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  width: 100%;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--site-scroll-thumb) transparent;
+}
+
+.site-about__inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: clamp(28px, 4vw, 54px) clamp(18px, 4vw, 40px) 80px;
+}
+
+.site-about__head {
+  max-width: 900px;
+  border-bottom: 1px solid var(--site-line);
+  padding-bottom: 24px;
+}
+
+.site-about__head h1 {
+  margin: 10px 0 14px;
+  font-family: var(--font-unbounded), sans-serif;
+  font-size: clamp(46px, 7vw, 90px);
+  font-weight: 600;
+  letter-spacing: -0.055em;
+  line-height: 0.92;
+  text-transform: uppercase;
+}
+
+.site-about__deck {
+  max-width: 64ch;
+  margin: 0;
+  color: var(--site-body);
+  font-size: 21px;
+  line-height: 1.5;
+}
+
+.site-about__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 560px);
+  gap: 48px;
+  align-items: start;
+  padding-top: 28px;
+}
+
+.site-about__bio {
+  min-width: 0;
+}
+
+.site-about__bio p {
+  max-width: 58ch;
+  margin: 0 0 22px;
+  color: var(--site-body);
+  font-size: 20px;
+  line-height: 1.68;
+}
+
+.site-about__projects {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 8px;
+  border-bottom: 1px solid currentColor;
+  color: var(--site-accent);
+  padding-bottom: 3px;
+  font-family: var(--font-space-grotesk), sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    color 180ms ease,
+    gap 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-theme="light"] .site-about__projects {
+  color: color-mix(in oklab, var(--site-accent) 35%, var(--site-ink));
+}
+
+.site-about__projects:hover {
+  gap: 14px;
+}
+
+.site-about__projects span {
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.site-about__projects:hover span {
+  transform: translateX(3px);
+}
+
+.site-about__elsewhere {
+  margin-top: 36px;
+}
+
+.site-about__bio h2,
+.site-about__contact h2 {
+  margin: 0 0 10px;
+  color: var(--site-accent);
+  font-family: var(--font-jetbrains), monospace;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+[data-theme="light"] .site-about__bio h2,
+[data-theme="light"] .site-about__contact h2 {
+  color: color-mix(in oklab, var(--site-accent) 35%, var(--site-ink));
+}
+
+.site-about__links {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.site-about__links a {
+  display: inline-block;
+  align-self: flex-start;
+  color: var(--site-accent);
+  font-size: 16px;
+  text-decoration: none;
+  transition:
+    color 180ms ease,
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-theme="light"] .site-about__links a {
+  color: color-mix(in oklab, var(--site-accent) 35%, var(--site-ink));
+}
+
+.site-about__links a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transform: translateX(4px);
+}
+
+.site-about__contact {
+  min-width: 0;
+  scroll-margin-top: 18px;
+}
+
+.site-about__contact-intro {
+  max-width: 46ch;
+  margin: 0 0 22px;
+  color: var(--site-body);
+  font-size: 18px;
+  line-height: 1.55;
+}

@@ -1,4 +1,4 @@
-export interface Category {
+export interface Tech {
   name: string;
   slug: string;
 }
@@ -10,14 +10,21 @@ export interface ProjectType {
 
 export type ProjectBadge = "new" | "updated";
 
+export interface ProjectLink {
+  label: string;
+  url: string;
+}
+
 export interface PostDetails {
   slug: string;
   title: string;
-  excerpt: string;
+  summary: string;
+  period?: string;
+  context: string;
   featuredImage: string;
   date: string;
   updated?: string;
   badge: ProjectBadge | null;
-  categories: Category[];
+  tech: Tech[];
   types: ProjectType[];
 }

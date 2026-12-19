@@ -8,6 +8,9 @@ export function ContentRefresh() {
 
   useEffect(() => {
     if (process.env.NEXT_PUBLIC_CONTENT_SOURCE !== "local") return;
+    if (new URLSearchParams(window.location.search).get("embed") === "1") {
+      return;
+    }
     const events = new EventSource("/content-events");
     events.onmessage = () => {
       router.refresh();

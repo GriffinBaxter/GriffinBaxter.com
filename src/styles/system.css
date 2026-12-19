@@ -1,0 +1,112 @@
+/* Status pages */
+
+.site-status {
+  display: flex;
+  height: 100dvh;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: var(--site-bg);
+  color: var(--site-ink);
+  padding: 24px;
+  text-align: center;
+}
+
+.site-status__brand {
+  margin-bottom: 40px;
+  font-family: var(--font-unbounded), sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.site-status h1 {
+  margin: 0 0 12px;
+  font-family: var(--font-unbounded), sans-serif;
+  font-size: clamp(36px, 6vw, 64px);
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+
+.site-status p {
+  max-width: 48ch;
+  margin: 0;
+  color: var(--site-muted);
+  font-size: 18px;
+  line-height: 1.5;
+}
+
+.site-status__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 28px;
+}
+
+.site-status__actions button,
+.site-status__actions a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  border: 1px solid var(--site-line-strong);
+  background: transparent;
+  color: var(--site-ink);
+  cursor: pointer;
+  padding: 0 16px;
+  font-family: var(--font-space-grotesk), sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.site-status__actions button:hover,
+.site-status__actions a:hover {
+  border-color: var(--site-ink);
+}
+
+.site-status__actions .site-button {
+  border-color: var(--site-acid);
+}
+
+/* Local preview badge */
+
+.local-preview-badge {
+  position: fixed;
+  right: 12px;
+  bottom: 12px;
+  z-index: 160;
+  max-width: 300px;
+  border: 1px solid var(--site-line-strong);
+  background: var(--site-bg);
+  color: var(--site-ink);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
+  padding: 8px 10px;
+  font-family: var(--font-jetbrains), monospace;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.local-preview-badge p {
+  margin: 0;
+}
+
+.local-preview-badge__label {
+  color: var(--site-accent);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+[data-theme="light"] .local-preview-badge__label {
+  color: color-mix(in oklab, var(--site-accent) 35%, var(--site-ink));
+}
+
+.local-preview-badge__path {
+  color: var(--site-muted);
+  overflow-wrap: anywhere;
+}

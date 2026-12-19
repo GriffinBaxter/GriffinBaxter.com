@@ -1,7 +1,44 @@
+import type { Tech } from "./models";
+
+export const techDefinitions = {
+  c: { name: "C" },
+  cpp: { name: "C++" },
+  gdscript: { name: "GDScript" },
+  html: { name: "HTML" },
+  css: { name: "CSS" },
+  java: { name: "Java" },
+  javascript: { name: "JavaScript" },
+  typescript: { name: "TypeScript" },
+  kotlin: { name: "Kotlin" },
+  python: { name: "Python" },
+  sql: { name: "SQL" },
+} as const;
+
+export type TechSlug = keyof typeof techDefinitions;
+
+export const techSlugs = Object.keys(techDefinitions) as [
+  TechSlug,
+  ...TechSlug[],
+];
+
+const techBySlug = new Map<string, Tech>(
+  (Object.entries(techDefinitions) as [TechSlug, { name: string }][]).map(
+    ([slug, definition]) => [slug, { slug, name: definition.name }],
+  ),
+);
+
+export function getTech(slug: string): Tech {
+  const tech = techBySlug.get(slug);
+  if (!tech) {
+    throw new Error(`Unknown tech: ${slug}`);
+  }
+  return tech;
+}
+
 export interface TechGroup {
   slug: string;
   name: string;
-  categorySlugs: string[];
+  techSlugs: string[];
   dotClass: string;
 }
 
@@ -9,71 +46,53 @@ export const techGroups: TechGroup[] = [
   {
     slug: "c",
     name: "C / C++",
-    categorySlugs: ["c", "cpp"],
-    dotClass: "bg-base-content/40",
+    techSlugs: ["c", "cpp"],
+    dotClass: "site-filter-dot--c",
   },
   {
     slug: "gdscript",
     name: "GDScript",
-    categorySlugs: ["gdscript"],
-    dotClass: "bg-neutral",
+    techSlugs: ["gdscript"],
+    dotClass: "site-filter-dot--gdscript",
   },
   {
     slug: "html-css",
     name: "HTML / CSS",
-    categorySlugs: ["html", "css"],
-    dotClass: "bg-error",
+    techSlugs: ["html", "css"],
+    dotClass: "site-filter-dot--html-css",
   },
   {
     slug: "java",
     name: "Java",
-    categorySlugs: ["java"],
-    dotClass: "bg-accent",
+    techSlugs: ["java"],
+    dotClass: "site-filter-dot--java",
   },
   {
     slug: "javascript",
     name: "JavaScript / TypeScript",
-    categorySlugs: ["javascript", "typescript"],
-    dotClass: "bg-warning",
+    techSlugs: ["javascript", "typescript"],
+    dotClass: "site-filter-dot--javascript",
   },
   {
     slug: "kotlin",
     name: "Kotlin",
-    categorySlugs: ["kotlin"],
-    dotClass: "bg-secondary",
+    techSlugs: ["kotlin"],
+    dotClass: "site-filter-dot--kotlin",
   },
   {
     slug: "python",
     name: "Python",
-    categorySlugs: ["python"],
-    dotClass: "bg-info",
+    techSlugs: ["python"],
+    dotClass: "site-filter-dot--python",
   },
   {
     slug: "sql",
     name: "SQL",
-    categorySlugs: ["sql"],
-    dotClass: "bg-success",
+    techSlugs: ["sql"],
+    dotClass: "site-filter-dot--sql",
   },
 ];
 
 export const techGroupBySlug = new Map(
   techGroups.map((group) => [group.slug, group] as const),
 );
-
-export const categoryToTechGroup = new Map<string, TechGroup>();
-
-for (const group of techGroups) {
-  for (const categorySlug of group.categorySlugs) {
-    categoryToTechGroup.set(categorySlug, group);
-  }
-}
-
-export function getTechGroup(slug: string): TechGroup {
-  const group = techGroupBySlug.get(slug);
-
-  if (!group) {
-    throw new Error(`Unknown tech group: ${slug}`);
-  }
-
-  return group;
-}

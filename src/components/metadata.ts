@@ -79,13 +79,13 @@ export const generatePostMetadata = (
 
   return pageMetadata({
     title: project.title,
-    description: `${project.title}. ${project.excerpt}`,
+    description: `${project.title}. ${project.summary}`,
     path: `/projects/${project.slug}`,
     image: uploadThingUrl(project.featuredImage),
     type: "article",
     publishedTime: project.date,
     keywords: [
-      ...project.categories.map((category) => category.name),
+      ...project.tech.map((item) => item.name),
       ...project.types.map((type) => type.name),
     ],
   });

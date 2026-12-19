@@ -1,9 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
-import matter from "gray-matter";
 import { Marked, type Tokens } from "marked";
 import { z } from "zod";
-import type { PostDetails } from "./models";
+import type { PostDetails, ProjectLink } from "./models";
 import { uploadThingUrl } from "./images";
 import {
   applyPendingOverrides,
@@ -11,20 +10,39 @@ import {
   isLocalContent,
 } from "./content-source";
 import { recentProjectBadge, sortProjectsByActivity } from "./project-activity";
-import { rawHtmlDivider } from "./components/divider";
 import { parseNzDate } from "./format";
+import { readFrontmatterFile } from "./frontmatter";
 import { getProjectType, projectTypeSlugs } from "./project-types";
+import { getTech, techSlugs } from "./tech-groups";
 
 export interface ProjectPost {
   project: PostDetails;
   html: string;
   gallery: string[];
+  links: ProjectLink[];
 }
+
+export const projectContexts = [
+  "Personal project",
+  "Game jam",
+  "University coursework",
+  "University research project",
+] as const;
+
+const linkSchema = z.object({
+  label: z.string().min(1),
+  url: z.url(),
+});
+
+const uniqueStrings = (values: string[]) =>
+  new Set(values).size === values.length;
 
 const frontmatterSchema = z
   .object({
     title: z.string().min(1),
-    excerpt: z.string().min(1),
+    summary: z.string().min(1),
+    period: z.string().min(1).optional(),
+    context: z.enum(projectContexts),
     date: z
       .union([z.string(), z.date()])
       .refine(
@@ -41,19 +59,15 @@ const frontmatterSchema = z
       .transform((date) => parseNzDate(date).toISOString())
       .optional(),
     featuredImage: z.string().min(1),
-    categories: z.array(
-      z.object({
-        name: z.string().min(1),
-        slug: z.string().min(1),
-      }),
-    ),
     types: z
       .array(z.enum(projectTypeSlugs))
       .min(1)
-      .refine(
-        (types) => new Set(types).size === types.length,
-        "Duplicate project types are not allowed",
-      ),
+      .refine(uniqueStrings, "Duplicate project types are not allowed"),
+    tech: z
+      .array(z.enum(techSlugs))
+      .min(1)
+      .refine(uniqueStrings, "Duplicate tech entries are not allowed"),
+    links: z.array(linkSchema).optional(),
     gallery: z.array(z.string().min(1)).default([]),
   })
   .superRefine((data, ctx) => {
@@ -79,7 +93,7 @@ function renderMarkdown(markdown: string): string {
         const target = token.href.startsWith("http")
           ? ' target="_blank" rel="noreferrer noopener"'
           : "";
-        return `<a class="wrap-break-word underline underline-offset-4 text-blue-600 transition-colors hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300" href="${token.href}"${target}>${text}</a>`;
+        return `<a href="${token.href}"${target}>${text}</a>`;
       },
       image(token: Tokens.Image) {
         const src = token.href.startsWith("ut:")
@@ -90,7 +104,7 @@ function renderMarkdown(markdown: string): string {
         return `<img src="${src}" alt="${token.text || "Post image"}" loading="lazy" decoding="async" />`;
       },
       hr() {
-        return rawHtmlDivider;
+        return "<hr />";
       },
     },
   });
@@ -99,6 +113,7 @@ function renderMarkdown(markdown: string): string {
 }
 
 let cachedContent: ProjectPost[] | null = null;
+let cachedBySlug: Map<string, ProjectPost> | null = null;
 
 function getContent(): ProjectPost[] {
   const useCache = !isLocalContent();
@@ -110,7 +125,7 @@ function getContent(): ProjectPost[] {
 
   const fileNames = fs
     .readdirSync(contentDir)
-    .filter((fileName) => fileName.endsWith(".md"));
+    .filter((fileName) => /^[a-z0-9]+(?:-[a-z0-9]+)*\.md$/u.test(fileName));
 
   if (fileNames.length === 0) {
     throw new Error(`No Markdown files found in ${contentDir}`);
@@ -120,12 +135,19 @@ function getContent(): ProjectPost[] {
   const content = fileNames
     .map((fileName) => {
       const slug = fileName.slice(0, -3);
-      const parsed = matter(
-        fs.readFileSync(path.join(contentDir, fileName), "utf8"),
+      const parsed = readFrontmatterFile(
+        path.join(contentDir, fileName),
+        fileName,
       );
+      const rawData = parsed.data;
+      if (!rawData || typeof rawData !== "object" || Array.isArray(rawData)) {
+        throw new Error(
+          `Invalid frontmatter in ${fileName}: expected a mapping`,
+        );
+      }
       const overridden = applyPendingOverrides(
         slug,
-        parsed.data,
+        rawData as Record<string, unknown>,
         parsed.content,
       );
       const result = frontmatterSchema.safeParse(overridden.data);
@@ -141,27 +163,39 @@ function getContent(): ProjectPost[] {
         throw new Error(`Markdown body is empty in ${fileName}`);
       }
 
+      const {
+        gallery,
+        types,
+        tech,
+        links: frontmatterLinks,
+        summary,
+        ...metadata
+      } = result.data;
       const html = renderMarkdown(overridden.content);
       if (!html.trim()) {
         throw new Error(`Markdown rendered to empty content in ${fileName}`);
       }
-
-      const { gallery, types, ...metadata } = result.data;
       const badge = recentProjectBadge(metadata.date, metadata.updated, now);
       return {
         project: {
           slug,
           ...metadata,
-          types: types.map((type) => getProjectType(type)),
+          summary,
+          tech: tech.map((item) => getTech(item)),
+          types: types.map((item) => getProjectType(item)),
           badge,
         },
         html,
         gallery,
+        links: frontmatterLinks ?? [],
       };
     })
     .sort((a, b) => sortProjectsByActivity(a.project, b.project));
 
-  if (useCache) cachedContent = content;
+  if (useCache) {
+    cachedContent = content;
+    cachedBySlug = new Map(content.map((post) => [post.project.slug, post]));
+  }
   return content;
 }
 
@@ -174,5 +208,6 @@ export function getProjectSlugs(): string[] {
 }
 
 export function getProject(slug: string): ProjectPost | null {
-  return getContent().find(({ project }) => project.slug === slug) ?? null;
+  if (cachedBySlug) return cachedBySlug.get(slug) ?? null;
+  return getContent().find((post) => post.project.slug === slug) ?? null;
 }

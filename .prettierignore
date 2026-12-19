@@ -1,1 +1,5 @@
 next-env.d.ts
+src/content
+playwright-report
+test-results
+.last-run.json

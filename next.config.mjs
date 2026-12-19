@@ -1,13 +1,18 @@
 // @ts-check
-/**
- * Run `build` or `dev` with `SKIP_ENV_VALIDATION` to skip env validation.
- * This is especially useful for Docker builds.
- */
-await (async () => {
-  if (!process.env.SKIP_ENV_VALIDATION) {
-    await import("./src/env/server.mjs");
+
+const requiredEnv = [
+  "NEXT_PUBLIC_UPLOADTHING_APP_ID",
+  "NEXT_PUBLIC_WEB3FORMS_KEY",
+];
+
+if (process.env.SKIP_ENV_VALIDATION !== "1") {
+  const missing = requiredEnv.filter((key) => !process.env[key]);
+  if (missing.length > 0) {
+    throw new Error(
+      `Missing required environment variables: ${missing.join(", ")}`,
+    );
   }
-})();
+}
 
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
@@ -15,13 +20,18 @@ const securityHeaders = [
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   {
     key: "Permissions-Policy",
-    value: "camera=(), microphone=(), geolocation=(), interest-cohort=()",
+    value: "camera=(), microphone=(), geolocation=()",
   },
   { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+  {
+    key: "Strict-Transport-Security",
+    value: "max-age=31536000",
+  },
 ];
 
 /** @type {import("next").NextConfig} */
 const config = {
+  distDir: process.env.NEXT_DIST_DIR || ".next",
   reactStrictMode: true,
   poweredByHeader: false,
   allowedDevOrigins: ["127.0.0.1", "localhost"],
@@ -41,6 +51,15 @@ const config = {
       {
         source: "/(.*)",
         headers: securityHeaders,
+      },
+    ]);
+  },
+  redirects() {
+    return Promise.resolve([
+      {
+        source: "/contact",
+        destination: "/about#contact",
+        permanent: true,
       },
     ]);
   },

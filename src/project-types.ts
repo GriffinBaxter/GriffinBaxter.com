@@ -3,8 +3,8 @@ import type { ProjectType } from "./models";
 export const projectTypeDefinitions = {
   web: { name: "Web" },
   games: { name: "Games" },
-  graphics: { name: "Graphics" },
   tools: { name: "Tools" },
+  rendering: { name: "Rendering" },
 } as const;
 
 export type ProjectTypeSlug = keyof typeof projectTypeDefinitions;
@@ -25,10 +25,8 @@ export const projectTypeBySlug = new Map(
 
 export function getProjectType(slug: string): ProjectType {
   const type = projectTypeBySlug.get(slug);
-
   if (!type) {
     throw new Error(`Unknown project type: ${slug}`);
   }
-
   return type;
 }

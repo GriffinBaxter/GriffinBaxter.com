@@ -26,9 +26,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.9,
     },
     {
-      url: `${SITE_URL}/contact`,
+      url: `${SITE_URL}/about`,
       changeFrequency: "yearly",
-      priority: 0.5,
+      priority: 0.6,
     },
     ...projects,
   ];

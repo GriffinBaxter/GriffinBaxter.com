@@ -1,0 +1,100 @@
+{
+  "version": 2,
+  "images": [
+    {
+      "id": "fixtureImage1",
+      "file": "media/fixture.png",
+      "sha256": "1e631286c8bde3fc76765af7c02c1034d9dc98785eb1db5e9f619602fb25352c",
+      "post": "alpha-web",
+      "role": "featured"
+    },
+    {
+      "id": "fixtureImage2",
+      "file": "media/fixture.png",
+      "sha256": "1e631286c8bde3fc76765af7c02c1034d9dc98785eb1db5e9f619602fb25352c",
+      "post": "alpha-web",
+      "role": "gallery",
+      "index": 2
+    },
+    {
+      "id": "fixtureImage3",
+      "file": "media/fixture.png",
+      "sha256": "1e631286c8bde3fc76765af7c02c1034d9dc98785eb1db5e9f619602fb25352c",
+      "post": "alpha-web",
+      "role": "gallery",
+      "index": 3
+    },
+    {
+      "id": "fixtureImage4",
+      "file": "media/fixture.png",
+      "sha256": "1e631286c8bde3fc76765af7c02c1034d9dc98785eb1db5e9f619602fb25352c",
+      "post": "alpha-web",
+      "role": "gallery",
+      "index": 4
+    },
+    {
+      "id": "fixtureImage5",
+      "file": "media/fixture.png",
+      "sha256": "1e631286c8bde3fc76765af7c02c1034d9dc98785eb1db5e9f619602fb25352c",
+      "post": "alpha-web",
+      "role": "gallery",
+      "index": 5
+    },
+    {
+      "id": "fixtureImage6",
+      "file": "media/fixture.png",
+      "sha256": "1e631286c8bde3fc76765af7c02c1034d9dc98785eb1db5e9f619602fb25352c",
+      "post": "alpha-web",
+      "role": "gallery",
+      "index": 6
+    },
+    {
+      "id": "fixtureImage7",
+      "file": "media/fixture.png",
+      "sha256": "1e631286c8bde3fc76765af7c02c1034d9dc98785eb1db5e9f619602fb25352c",
+      "post": "alpha-web",
+      "role": "gallery",
+      "index": 7
+    },
+    {
+      "id": "fixtureImage8",
+      "file": "media/fixture.png",
+      "sha256": "1e631286c8bde3fc76765af7c02c1034d9dc98785eb1db5e9f619602fb25352c",
+      "post": "alpha-web",
+      "role": "gallery",
+      "index": 8
+    },
+    {
+      "id": "fixtureImage9",
+      "file": "media/fixture.png",
+      "sha256": "1e631286c8bde3fc76765af7c02c1034d9dc98785eb1db5e9f619602fb25352c",
+      "post": "alpha-web",
+      "role": "gallery",
+      "index": 9
+    },
+    {
+      "id": "fixtureImage10",
+      "file": "media/fixture.png",
+      "sha256": "1e631286c8bde3fc76765af7c02c1034d9dc98785eb1db5e9f619602fb25352c",
+      "post": "alpha-web",
+      "role": "gallery",
+      "index": 10
+    },
+    {
+      "id": "fixtureImage11",
+      "file": "media/fixture.png",
+      "sha256": "1e631286c8bde3fc76765af7c02c1034d9dc98785eb1db5e9f619602fb25352c",
+      "post": "alpha-web",
+      "role": "gallery",
+      "index": 11
+    },
+    {
+      "id": "fixtureImage12",
+      "file": "media/fixture.png",
+      "sha256": "1e631286c8bde3fc76765af7c02c1034d9dc98785eb1db5e9f619602fb25352c",
+      "post": "alpha-web",
+      "role": "gallery",
+      "index": 12
+    }
+  ]
+}

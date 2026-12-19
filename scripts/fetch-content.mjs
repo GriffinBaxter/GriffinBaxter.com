@@ -1,76 +1,96 @@
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
-import dotenv from "dotenv";
-
-dotenv.config();
+import { execFileSync } from "node:child_process";
 
 const TARGET_DIR = path.join(process.cwd(), "src", "content");
 const CONTENT_REPO = process.env.CONTENT_REPO;
 const CONTENT_PAT = process.env.CONTENT_PAT;
+const CONTENT_REF = process.env.CONTENT_REF || "main";
 
-async function fetchContent() {
-  if (!CONTENT_REPO) {
-    throw new Error("CONTENT_REPO is not set");
-  }
-
-  if (!CONTENT_PAT) {
-    throw new Error("CONTENT_PAT is not set");
-  }
+async function fetchTarball() {
+  if (!CONTENT_REPO) throw new Error("CONTENT_REPO is not set");
+  if (!CONTENT_PAT) throw new Error("CONTENT_PAT is not set");
 
   const headers = {
     Accept: "application/vnd.github+json",
-    "User-Agent": "content-fetcher",
     Authorization: `Bearer ${CONTENT_PAT}`,
+    "User-Agent": "griffinbaxter-content-fetcher",
   };
-  const response = await fetch(
-    `https://api.github.com/repos/${CONTENT_REPO}/contents?ref=main`,
-    { headers },
-  );
+  let url = `https://api.github.com/repos/${CONTENT_REPO}/tarball/${encodeURIComponent(CONTENT_REF)}`;
+  let response;
 
-  if (!response.ok) {
+  for (let redirects = 0; redirects < 5; redirects += 1) {
+    response = await fetch(url, { headers, redirect: "manual" });
+    if (![301, 302, 303, 307, 308].includes(response.status)) break;
+    const location = response.headers.get("location");
+    if (!location) throw new Error("GitHub tarball redirect had no location");
+    url = new URL(location, url).toString();
+  }
+
+  if (!response?.ok) {
     throw new Error(
-      `GitHub API error (${response.status.toString()} ${response.statusText}): ${await response.text()}`,
+      `GitHub tarball error (${String(response?.status)} ${response?.statusText ?? ""}): ${await response?.text()}`,
     );
   }
 
-  const files = (await response.json()).filter(
-    (file) => file.type === "file" && file.name.endsWith(".md"),
-  );
-  if (files.length === 0) {
-    throw new Error("No Markdown files found");
-  }
-
-  const downloadedFiles = await Promise.all(
-    files.map(async (file) => {
-      const fileResponse = await fetch(file.download_url, { headers });
-      if (!fileResponse.ok) {
-        throw new Error(
-          `Failed to download ${file.name}: ${fileResponse.statusText}`,
-        );
-      }
-      return { name: file.name, content: await fileResponse.text() };
-    }),
-  );
-
-  fs.mkdirSync(TARGET_DIR, { recursive: true });
-  for (const file of downloadedFiles) {
-    fs.writeFileSync(path.join(TARGET_DIR, file.name), file.content, "utf8");
-  }
-
-  const currentFiles = new Set(downloadedFiles.map((file) => file.name));
-  const staleFiles = fs
-    .readdirSync(TARGET_DIR)
-    .filter((name) => name.endsWith(".md") && !currentFiles.has(name));
-  for (const file of staleFiles) {
-    fs.rmSync(path.join(TARGET_DIR, file));
-  }
-
-  console.log(
-    `Downloaded ${files.length.toString()} files and removed ${staleFiles.length.toString()} stale files from ${TARGET_DIR}`,
-  );
+  return Buffer.from(await response.arrayBuffer());
 }
 
-fetchContent().catch((err) => {
-  console.error("[fetch-content] Fatal error:", err);
+async function main() {
+  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "gb-content-"));
+  try {
+    const archive = await fetchTarball();
+    const archivePath = path.join(tempDir, "content.tar.gz");
+    const extractDir = path.join(tempDir, "content");
+    fs.mkdirSync(extractDir, { recursive: true });
+    fs.writeFileSync(archivePath, archive);
+
+    execFileSync(
+      "tar",
+      ["-xzf", archivePath, "-C", extractDir, "--strip-components=1"],
+      { stdio: "pipe" },
+    );
+
+    const markdownFiles = fs
+      .readdirSync(extractDir)
+      .filter(
+        (name) =>
+          name === "_site.md" || /^[a-z0-9]+(?:-[a-z0-9]+)*\.md$/u.test(name),
+      );
+    if (markdownFiles.length === 0) {
+      throw new Error(
+        `No Markdown files found in ${CONTENT_REPO}@${CONTENT_REF}`,
+      );
+    }
+
+    const contents = markdownFiles.map((name) => ({
+      name,
+      content: fs.readFileSync(path.join(extractDir, name), "utf8"),
+    }));
+
+    fs.mkdirSync(TARGET_DIR, { recursive: true });
+    for (const file of contents) {
+      fs.writeFileSync(path.join(TARGET_DIR, file.name), file.content, "utf8");
+    }
+
+    const currentFiles = new Set(markdownFiles);
+    const staleFiles = fs
+      .readdirSync(TARGET_DIR)
+      .filter((name) => name.endsWith(".md") && !currentFiles.has(name));
+    for (const file of staleFiles) {
+      fs.rmSync(path.join(TARGET_DIR, file));
+    }
+
+    console.log(
+      `Downloaded ${String(contents.length)} files from ${CONTENT_REPO}@${CONTENT_REF} and removed ${String(staleFiles.length)} stale files from ${TARGET_DIR}`,
+    );
+  } finally {
+    fs.rmSync(tempDir, { recursive: true, force: true });
+  }
+}
+
+main().catch((error) => {
+  console.error("[fetch-content] Fatal error:", error);
   process.exitCode = 1;
 });

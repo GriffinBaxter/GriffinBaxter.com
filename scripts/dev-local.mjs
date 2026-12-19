@@ -1,9 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
 import { spawn } from "node:child_process";
-import dotenv from "dotenv";
-
-dotenv.config();
 
 const configured = process.env.LOCAL_CONTENT_DIR;
 if (!configured) {
@@ -17,7 +14,7 @@ if (!fs.existsSync(contentDir)) {
   process.exit(1);
 }
 if (!fs.existsSync(path.join(contentDir, "media-map.json"))) {
-  console.error(`media-map.json is missing from ${contentDir}`);
+  console.error("media-map.json is missing from LOCAL_CONTENT_DIR");
   process.exit(1);
 }
 

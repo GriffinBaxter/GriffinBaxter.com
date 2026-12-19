@@ -1,11 +1,8 @@
-import { pageMetadata } from "../../components/metadata";
-import Navbar, { NavigationPage } from "../../components/navbar";
-import { getAllProjects } from "../../project-content";
-import Divider from "../../components/divider";
-import ProjectsClient from "./projects-client";
 import { Suspense } from "react";
-import { techGroups } from "../../tech-groups";
-import { projectTypes } from "../../project-types";
+import { pageMetadata } from "../../components/metadata";
+import { ProjectsExplorer } from "../../components/site/projects-explorer";
+import { SiteShell } from "../../components/site/shell";
+import { getSiteData } from "../../site-data";
 
 export const metadata = pageMetadata({
   title: "Projects",
@@ -13,42 +10,29 @@ export const metadata = pageMetadata({
 });
 
 export default function Page() {
-  const projects = getAllProjects();
-  const presentCategorySlugs = new Set(
-    projects.flatMap((project) =>
-      project.categories.map((category) => category.slug),
-    ),
+  const data = getSiteData();
+  const presentTechSlugs = new Set(
+    data.projects.flatMap((project) => project.tech.map((tech) => tech.slug)),
   );
-  const availableTechGroups = techGroups.filter((group) =>
-    group.categorySlugs.some((categorySlug) =>
-      presentCategorySlugs.has(categorySlug),
-    ),
+  const availableTechGroups = data.techGroups.filter((group) =>
+    group.techSlugs.some((techSlug) => presentTechSlugs.has(techSlug)),
   );
 
   return (
-    <>
-      <Navbar currentPage={NavigationPage.Projects} />
-
-      <main
-        id="main-content"
-        className="container mx-auto flex max-w-300 flex-1 flex-col items-center px-8 pb-8"
+    <SiteShell data={data} section="projects" footer>
+      <Suspense
+        fallback={
+          <main id="main-content" className="site-page">
+            <p className="site-page__loading">Loading projects…</p>
+          </main>
+        }
       >
-        <h1 className="py-8 text-center text-3xl font-bold sm:text-5xl">
-          Projects
-        </h1>
-        <Divider />
-        <Suspense
-          fallback={
-            <p className="py-10 text-base-content/70">Loading projects…</p>
-          }
-        >
-          <ProjectsClient
-            techGroups={availableTechGroups}
-            types={projectTypes}
-            projects={projects}
-          />
-        </Suspense>
-      </main>
-    </>
+        <ProjectsExplorer
+          projects={data.projects}
+          techGroups={availableTechGroups}
+          types={data.types}
+        />
+      </Suspense>
+    </SiteShell>
   );
 }

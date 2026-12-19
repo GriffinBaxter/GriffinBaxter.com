@@ -9,6 +9,7 @@ export default defineConfig(
   tseslint.configs.strictTypeChecked,
   tseslint.configs.stylistic,
   globalIgnores([
+    ".next-e2e/**",
     "eslint.config.mjs",
     "postcss.config.cjs",
     "prettier.config.cjs",

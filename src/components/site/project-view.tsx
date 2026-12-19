@@ -1,0 +1,183 @@
+import Link from "next/link";
+import { ViewTransition, type CSSProperties } from "react";
+import {
+  getProjectNeighbours,
+  type SiteData,
+  type SiteProjectPost,
+} from "../../site-data";
+import { siteAccentFor } from "../../site-accents";
+import { SiteFitTitle } from "./fit-title";
+import { SiteImage } from "./image";
+import { SiteProjectGallery } from "./project-gallery";
+import { Reveal } from "./reveal";
+import { PROJECT_MORPH_SHARE } from "./transitions";
+
+interface Props {
+  data: SiteData;
+  post: SiteProjectPost;
+}
+
+export function SiteProjectView({ data, post }: Props) {
+  const { project } = post;
+  const { previous, next } = getProjectNeighbours(data.projects, project.slug);
+  const accent = siteAccentFor(data.projects, project.slug);
+
+  return (
+    <main
+      id="main-content"
+      className="site-project"
+      style={{ "--site-accent": accent } as CSSProperties}
+    >
+      <div className="site-project__inner">
+        <Link href="/projects" className="site-project__back">
+          ← All projects
+        </Link>
+
+        <header className="site-project__head">
+          <p className="site-kicker">
+            {project.context} · {project.dateLabel}
+          </p>
+          <ViewTransition
+            name={`project-${project.slug}-title`}
+            share={PROJECT_MORPH_SHARE}
+            default="none"
+          >
+            <SiteFitTitle
+              as="h1"
+              className="site-fit-title"
+              text={project.title}
+            />
+          </ViewTransition>
+          <p className="site-project__summary">{project.summary}</p>
+          <p className="site-project__meta">
+            {project.types.map((type) => type.name).join(" / ")} ·{" "}
+            {project.tech.map((tech) => tech.name).join(" / ")}
+          </p>
+        </header>
+
+        <div className="site-project__hero">
+          <ViewTransition
+            name={`project-${project.slug}-image`}
+            share={PROJECT_MORPH_SHARE}
+            default="none"
+          >
+            <div className="site-project__hero-frame">
+              <SiteImage
+                id={project.featuredImage}
+                alt={project.title}
+                sizes="(min-width: 1300px) 1100px, 92vw"
+                objectFit="cover"
+                preload
+              />
+            </div>
+          </ViewTransition>
+        </div>
+
+        <div className="site-project__grid">
+          <Reveal className="site-project__body">
+            <article
+              className="site-prose"
+              dangerouslySetInnerHTML={{ __html: post.html }}
+            />
+          </Reveal>
+          <Reveal className="site-project__aside-wrap" delay={0.08}>
+            <aside className="site-project__aside">
+              {post.links.length > 0 ? (
+                <div className="site-project__links-block">
+                  <h2>Links</h2>
+                  <div className="site-project__links">
+                    {post.links.map((link, index) => (
+                      <a
+                        key={link.url}
+                        href={link.url}
+                        target="_blank"
+                        rel="noreferrer noopener"
+                        className={`site-project__link ${
+                          index === 0 ? "site-project__link--primary" : ""
+                        }`}
+                      >
+                        <span>{link.label}</span>
+                        <span
+                          className="site-project__link-arrow"
+                          aria-hidden="true"
+                        >
+                          ↗
+                        </span>
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
+              <div className="site-project__facts">
+                <h2>Project</h2>
+                <p>
+                  {project.context}
+                  <br />
+                  {project.dateLabel}
+                  <br />
+                  {project.tech.map((tech) => tech.name).join(" / ")}
+                </p>
+              </div>
+            </aside>
+          </Reveal>
+        </div>
+
+        {post.gallery.length > 0 ? (
+          <Reveal delay={0.05}>
+            <section
+              className="site-project__gallery"
+              aria-labelledby="project-gallery-title"
+            >
+              <h2 id="project-gallery-title">Images</h2>
+              <SiteProjectGallery images={post.gallery} title={project.title} />
+            </section>
+          </Reveal>
+        ) : null}
+
+        {previous || next ? (
+          <Reveal delay={0.04}>
+            <nav
+              className="site-project__more"
+              aria-labelledby="project-more-title"
+            >
+              <h2
+                id="project-more-title"
+                className="site-project__more-heading"
+              >
+                More work
+              </h2>
+              {previous ? (
+                <Link
+                  href={`/projects/${previous.slug}`}
+                  className="site-project__more-link site-project__more-link--previous"
+                >
+                  <span className="site-project__more-label">
+                    <span aria-hidden="true">←</span> Previous
+                  </span>
+                  <SiteFitTitle
+                    className="site-project__more-title site-fit-title"
+                    text={previous.title}
+                  />
+                </Link>
+              ) : null}
+              {next ? (
+                <Link
+                  href={`/projects/${next.slug}`}
+                  className="site-project__more-link site-project__more-link--next"
+                >
+                  <span className="site-project__more-label">
+                    Next <span aria-hidden="true">→</span>
+                  </span>
+                  <SiteFitTitle
+                    className="site-project__more-title site-fit-title"
+                    text={next.title}
+                  />
+                </Link>
+              ) : null}
+            </nav>
+          </Reveal>
+        ) : null}
+      </div>
+    </main>
+  );
+}

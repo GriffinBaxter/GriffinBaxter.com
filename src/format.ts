@@ -74,3 +74,11 @@ export const parseNzDate = (value: string | Date): Date => {
 
 export const formatDate = (isoDate: string): string =>
   dateFormatter.format(new Date(isoDate));
+
+const yearFormatter = new Intl.DateTimeFormat("en-NZ", {
+  year: "numeric",
+  timeZone: NZ_TIME_ZONE,
+});
+
+export const formatYear = (isoDate: string): string =>
+  yearFormatter.format(new Date(isoDate));

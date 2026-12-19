@@ -1,0 +1,179 @@
+/* Theme tokens */
+
+:root,
+[data-theme="light"] {
+  --site-bg: #f4f2e9;
+  --site-ink: #0e0e0e;
+  --site-body: #33302a;
+  --site-muted: #5f5c53;
+  --site-line: rgba(14, 14, 14, 0.2);
+  --site-line-strong: rgba(14, 14, 14, 0.4);
+  --site-acid: #c8ff00;
+  --site-accent: var(--site-acid);
+  --site-panel: #e6e2d6;
+  --site-surface: #ebe7dc;
+  --site-img-frame: #fffdf8;
+  --site-card-image-bg: #e9e5da;
+  --site-header-bg: var(--site-bg);
+  --site-header-ink: var(--site-ink);
+  --site-focus: #0e0e0e;
+  --site-danger: #a4261d;
+  --site-overlay: rgba(14, 14, 14, 0.55);
+  --site-search-bg: #fffdf8;
+  --site-search-panel: #f4f2e9;
+  --site-scroll-thumb: rgba(14, 14, 14, 0.28);
+  --site-tech-c: color-mix(
+    in oklab,
+    oklch(41.886% 0.053 255.824) 40%,
+    transparent
+  );
+  --site-tech-gdscript: oklch(19.616% 0.063 257.651);
+  --site-tech-html-css: oklch(73.092% 0.11 20.076);
+  --site-tech-java: oklch(59.939% 0.191 335.171);
+  --site-tech-javascript: oklch(89.172% 0.045 71.47);
+  --site-tech-kotlin: oklch(42.551% 0.161 282.339);
+  --site-tech-python: oklch(88.127% 0.085 214.515);
+  --site-tech-sql: oklch(80.494% 0.077 197.823);
+}
+
+[data-theme="dark"] {
+  --site-bg: #0e0e0e;
+  --site-ink: #f4f2e9;
+  --site-body: #d8d5ca;
+  --site-muted: #9b9a8f;
+  --site-line: rgba(244, 242, 233, 0.18);
+  --site-line-strong: rgba(244, 242, 233, 0.36);
+  --site-acid: #c8ff00;
+  --site-accent: var(--site-acid);
+  --site-panel: #191919;
+  --site-surface: #191919;
+  --site-img-frame: #f4f2e9;
+  --site-card-image-bg: #191919;
+  --site-header-bg: var(--site-bg);
+  --site-header-ink: var(--site-ink);
+  --site-focus: #c8ff00;
+  --site-danger: #ff8f80;
+  --site-overlay: rgba(8, 8, 8, 0.72);
+  --site-search-bg: #151515;
+  --site-search-panel: #242421;
+  --site-scroll-thumb: rgba(244, 242, 233, 0.25);
+  --site-tech-c: color-mix(
+    in oklab,
+    oklch(97.807% 0.029 256.847) 40%,
+    transparent
+  );
+  --site-tech-gdscript: oklch(14% 0.005 285.823);
+  --site-tech-html-css: oklch(71% 0.194 13.428);
+  --site-tech-java: oklch(77% 0.152 181.912);
+  --site-tech-javascript: oklch(82% 0.189 84.429);
+  --site-tech-kotlin: oklch(52% 0.2 354.308);
+  --site-tech-python: oklch(74% 0.16 232.661);
+  --site-tech-sql: oklch(76% 0.177 163.223);
+}
+
+html {
+  background-color: var(--site-bg);
+}
+
+body {
+  background-color: var(--site-bg);
+  color: var(--site-ink);
+  font-family: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background: var(--site-acid);
+  color: #0e0e0e;
+}
+
+:focus-visible {
+  outline: 2px solid var(--site-focus);
+  outline-offset: 2px;
+}
+
+/* Reveal */
+
+.site-reveal {
+  opacity: 0;
+  filter: blur(4px);
+  transform: translateY(var(--site-reveal-y, 18px));
+  transition:
+    opacity 550ms cubic-bezier(0.22, 1, 0.36, 1) var(--site-reveal-delay, 0s),
+    filter 550ms cubic-bezier(0.22, 1, 0.36, 1) var(--site-reveal-delay, 0s),
+    transform 550ms cubic-bezier(0.22, 1, 0.36, 1) var(--site-reveal-delay, 0s);
+}
+
+.site-reveal.is-revealed {
+  opacity: 1;
+  filter: blur(0);
+  transform: translateY(0);
+}
+
+/* View transitions */
+
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-group(.morph) {
+  animation-duration: 460ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+::view-transition-image-pair(.morph) {
+  animation-duration: 460ms;
+  animation-name: site-morph-blur;
+}
+
+@keyframes site-morph-blur {
+  35% {
+    filter: blur(3px);
+  }
+}
+
+::view-transition-old(.page-swap) {
+  animation: 180ms cubic-bezier(0.4, 0, 1, 1) both site-page-exit;
+}
+
+::view-transition-new(.page-swap) {
+  animation: 420ms cubic-bezier(0.16, 1, 0.3, 1) both site-page-enter;
+}
+
+@keyframes site-page-exit {
+  to {
+    opacity: 0;
+    filter: blur(4px);
+    transform: translateY(-10px) scale(0.994);
+  }
+}
+
+@keyframes site-page-enter {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateY(16px) scale(0.992);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: none;
+  }
+}
+
+::view-transition-group(site-header),
+::view-transition-group(site-footer) {
+  z-index: 100;
+  animation: none;
+}
+
+::view-transition-old(site-header),
+::view-transition-old(site-footer) {
+  display: none;
+}
+
+::view-transition-new(site-header),
+::view-transition-new(site-footer) {
+  animation: none;
+}
