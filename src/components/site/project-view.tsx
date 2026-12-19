@@ -6,7 +6,7 @@ import {
   type SiteProjectPost,
 } from "../../site-data";
 import { siteAccentFor } from "../../site-accents";
-import { SiteFitTitle } from "./fit-title";
+import { SiteDisplayTitle } from "./display-title";
 import { SiteImage } from "./image";
 import { SiteProjectGallery } from "./project-gallery";
 import { Reveal } from "./reveal";
@@ -42,11 +42,7 @@ export function SiteProjectView({ data, post }: Props) {
             share={PROJECT_MORPH_SHARE}
             default="none"
           >
-            <SiteFitTitle
-              as="h1"
-              className="site-fit-title"
-              text={project.title}
-            />
+            <SiteDisplayTitle as="h1" text={project.title} />
           </ViewTransition>
           <p className="site-project__summary">{project.summary}</p>
           <p className="site-project__meta">
@@ -154,8 +150,8 @@ export function SiteProjectView({ data, post }: Props) {
                   <span className="site-project__more-label">
                     <span aria-hidden="true">←</span> Previous
                   </span>
-                  <SiteFitTitle
-                    className="site-project__more-title site-fit-title"
+                  <SiteDisplayTitle
+                    className="site-project__more-title"
                     text={previous.title}
                   />
                 </Link>
@@ -168,8 +164,8 @@ export function SiteProjectView({ data, post }: Props) {
                   <span className="site-project__more-label">
                     Next <span aria-hidden="true">→</span>
                   </span>
-                  <SiteFitTitle
-                    className="site-project__more-title site-fit-title"
+                  <SiteDisplayTitle
+                    className="site-project__more-title"
                     text={next.title}
                   />
                 </Link>

@@ -251,7 +251,7 @@ test("project titles never break mid-word on mobile or desktop", async ({
         (title) => {
           const titleBox = title.getBoundingClientRect();
           const words = [
-            ...title.querySelectorAll<HTMLElement>(".site-fit-title__word"),
+            ...title.querySelectorAll<HTMLElement>(".site-display-title__word"),
           ].map((word) => {
             const box = word.getBoundingClientRect();
             const style = getComputedStyle(word);
@@ -259,6 +259,7 @@ test("project titles never break mid-word on mobile or desktop", async ({
               text: word.textContent,
               display: style.display,
               whiteSpace: style.whiteSpace,
+              textOverflow: style.textOverflow,
               width: box.width,
               right: box.right,
               rects: word.getClientRects().length,
@@ -293,6 +294,9 @@ test("project titles never break mid-word on mobile or desktop", async ({
           "inline-block",
         );
         expect(word.whiteSpace, `${title.text}: ${word.text}`).toBe("nowrap");
+        expect(word.textOverflow, `${title.text}: ${word.text}`).toBe(
+          "ellipsis",
+        );
         expect(word.rects, `${title.text}: ${word.text}`).toBe(1);
         expect(word.right, `${title.text}: ${word.text}`).toBeLessThanOrEqual(
           title.rightEdge + 0.75,
@@ -303,8 +307,8 @@ test("project titles never break mid-word on mobile or desktop", async ({
       }
     }
 
-    if (viewport.width <= 390 && longTitle && regularTitle) {
-      expect(longTitle.fontSize).toBeLessThan(regularTitle.fontSize);
+    if (longTitle && regularTitle) {
+      expect(longTitle.fontSize).toBe(regularTitle.fontSize);
     }
   }
 });
@@ -343,7 +347,7 @@ test("pointer-intent triangle protects diagonal travel toward the preview", asyn
     };
   });
   const visible = layout.rows.filter(
-    (row) => row.top >= 300 && row.bottom <= 860,
+    (row) => row.top >= 300 && row.centerY <= 820,
   );
   const startRow = visible[2];
   const targetRow = visible[0];

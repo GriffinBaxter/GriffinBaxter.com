@@ -13,7 +13,7 @@ async function getTitleFits(page: Page, selector: string) {
         boxWidth: titleBox.width,
         boxRight: titleBox.right,
         words: [
-          ...title.querySelectorAll<HTMLElement>(".site-fit-title__word"),
+          ...title.querySelectorAll<HTMLElement>(".site-display-title__word"),
         ].map((word) => {
           const box = word.getBoundingClientRect();
           const style = getComputedStyle(word);
@@ -21,6 +21,7 @@ async function getTitleFits(page: Page, selector: string) {
             text: word.textContent,
             display: style.display,
             whiteSpace: style.whiteSpace,
+            textOverflow: style.textOverflow,
             rects: word.getClientRects().length,
             width: box.width,
             right: box.right,
@@ -45,6 +46,9 @@ function expectTitlesFit(
       );
       expect(word.whiteSpace, `${context}: ${title.text}: ${word.text}`).toBe(
         "nowrap",
+      );
+      expect(word.textOverflow, `${context}: ${title.text}: ${word.text}`).toBe(
+        "ellipsis",
       );
       expect(word.rects, `${context}: ${title.text}: ${word.text}`).toBe(1);
       expect(
@@ -206,6 +210,41 @@ test("project titles fit on mobile project pages, neighbours and cards", async (
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBe(320);
   }
+});
+
+test.describe("server-rendered title fitting", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("long project titles are fitted before hydration", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/projects/gamma-longname");
+    const heading = page.locator(".site-project__head h1");
+    await expect(heading).toBeVisible();
+
+    const fit = await heading.evaluate((element) => {
+      return {
+        inlineFontSize: element.style.fontSize,
+        fontSize: Number.parseFloat(getComputedStyle(element).fontSize),
+        scrollWidth: element.scrollWidth,
+        clientWidth: element.clientWidth,
+        words: [
+          ...element.querySelectorAll<HTMLElement>(".site-display-title__word"),
+        ].map((word) => ({
+          overflow: getComputedStyle(word).overflow,
+          textOverflow: getComputedStyle(word).textOverflow,
+        })),
+      };
+    });
+
+    expect(fit.inlineFontSize).toBe("");
+    expect(fit.fontSize).toBeLessThan(44);
+    expect(fit.scrollWidth).toBeLessThanOrEqual(fit.clientWidth + 1);
+    expect(fit.words.length).toBeGreaterThan(0);
+    for (const word of fit.words) {
+      expect(word.overflow).toBe("hidden");
+      expect(word.textOverflow).toBe("ellipsis");
+    }
+  });
 });
 
 test("links appear above Project as primary action buttons", async ({

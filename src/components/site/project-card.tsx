@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ViewTransition, type CSSProperties } from "react";
 import type { SiteProject } from "../../site-data";
 import { SiteBadge } from "./badge";
-import { SiteFitTitle } from "./fit-title";
+import { SiteDisplayTitle } from "./display-title";
 import { SiteImage } from "./image";
 import { PROJECT_MORPH_SHARE } from "./transitions";
 
@@ -44,9 +44,9 @@ export function SiteProjectCard({ project, accent, preload = false }: Props) {
             share={PROJECT_MORPH_SHARE}
             default="none"
           >
-            <SiteFitTitle
+            <SiteDisplayTitle
               as="h2"
-              className="site-card__title site-fit-title"
+              className="site-card__title"
               text={project.title}
             />
           </ViewTransition>

@@ -15,7 +15,7 @@ import type { SiteProfile } from "../../site-profile";
 import { siteAccentFor } from "../../site-accents";
 import { SiteBadge } from "./badge";
 import { SiteFilterButton } from "./filter-button";
-import { SiteFitTitle } from "./fit-title";
+import { SiteDisplayTitle } from "./display-title";
 import { SiteImage } from "./image";
 import { SiteMarquee } from "./home-marquee";
 import { SitePreview } from "./home-preview";
@@ -247,8 +247,8 @@ export function SiteHome({ profile, projects, types }: Props) {
                     share={PROJECT_MORPH_SHARE}
                     default="none"
                   >
-                    <SiteFitTitle
-                      className="site-row__title site-fit-title"
+                    <SiteDisplayTitle
+                      className="site-row__title"
                       text={project.title}
                     />
                   </ViewTransition>
@@ -291,8 +291,8 @@ export function SiteHome({ profile, projects, types }: Props) {
                       );
                     }}
                   >
-                    <SiteFitTitle
-                      className="site-mobile-row__title site-fit-title"
+                    <SiteDisplayTitle
+                      className="site-mobile-row__title"
                       text={project.title}
                     />
                     <span className="site-mobile-row__side">

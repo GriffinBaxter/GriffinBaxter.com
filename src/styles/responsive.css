@@ -166,7 +166,7 @@
   }
 
   .site-mobile-row__title {
-    grid-column: 1;
+    grid-column: 1 / -1;
     grid-row: 1;
     min-width: 0;
     font-family: var(--font-unbounded), sans-serif;
@@ -191,15 +191,16 @@
   .site-mobile-row__side {
     display: inline-flex;
     grid-column: 2;
-    grid-row: 1;
+    grid-row: 2;
     align-items: center;
     gap: 6px;
     justify-self: end;
   }
 
   .site-mobile-row__context {
-    grid-column: 1 / -1;
+    grid-column: 1;
     grid-row: 2;
+    min-width: 0;
     color: var(--site-muted);
     font-family: var(--font-jetbrains), monospace;
     font-size: 11px;
@@ -362,7 +363,6 @@
     padding: 26px 16px 60px;
   }
 
-  .site-project__head h1,
   .site-about__head h1 {
     font-size: 44px;
   }
@@ -401,6 +401,16 @@
 
   .site-about__bio p {
     font-size: 18px;
+  }
+}
+
+@media (max-width: 600px) {
+  .site-project__more {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .site-project__more-link--next {
+    grid-column: 1;
   }
 }
 

@@ -5,7 +5,7 @@ import { useLayoutEffect, useRef, ViewTransition } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import type { SiteProject } from "../../site-data";
 import { SiteBadge } from "./badge";
-import { SiteFitTitle } from "./fit-title";
+import { SiteDisplayTitle } from "./display-title";
 import { SiteImage } from "./image";
 import { PROJECT_MORPH_SHARE } from "./transitions";
 
@@ -70,7 +70,7 @@ export function SitePreview({ project }: { project: SiteProject }) {
           </div>
         </ViewTransition>
         <div className="site-preview__copy">
-          <SiteFitTitle as="h2" text={project.title} />
+          <SiteDisplayTitle as="h2" text={project.title} />
           <p>{project.summary}</p>
           <Link
             href={`/projects/${project.slug}`}
