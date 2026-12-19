@@ -34,6 +34,8 @@ export function getContentDir(): string {
     }
     return path.resolve(directory);
   }
+  const contentDir = process.env.CONTENT_DIR;
+  if (contentDir) return path.resolve(contentDir);
   return path.join(process.cwd(), "src", "content");
 }
 

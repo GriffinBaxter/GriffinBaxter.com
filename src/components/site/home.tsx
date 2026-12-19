@@ -18,7 +18,7 @@ import { SiteFilterButton } from "./filter-button";
 import { SiteDisplayTitle } from "./display-title";
 import { SiteImage } from "./image";
 import { SiteMarquee } from "./home-marquee";
-import { SitePreview } from "./home-preview";
+import { SitePreview, SitePreviewSizer } from "./home-preview";
 import { PROJECT_MORPH_SHARE } from "./transitions";
 import { useSafeHoverPreview } from "./use-safe-hover";
 
@@ -349,9 +349,19 @@ export function SiteHome({ profile, projects, types }: Props) {
           {selected ? (
             <div className="site-preview__stage">
               <div className="site-preview__content">
-                <AnimatePresence mode="wait" initial={false}>
-                  <SitePreview key={selected.slug} project={selected} />
-                </AnimatePresence>
+                <div className="site-preview__viewport">
+                  <AnimatePresence mode="wait" initial={false}>
+                    <SitePreview key={selected.slug} project={selected} />
+                  </AnimatePresence>
+                </div>
+                {/* Hidden copies size the preview to the tallest project so the CTA never moves. */}
+                <div className="site-preview__sizer" aria-hidden="true">
+                  {projects.map((project) => (
+                    <div key={project.slug} className="site-preview__slot">
+                      <SitePreviewSizer project={project} />
+                    </div>
+                  ))}
+                </div>
               </div>
               <Link
                 href={`/projects/${selected.slug}`}
@@ -368,7 +378,11 @@ export function SiteHome({ profile, projects, types }: Props) {
         </aside>
       </div>
 
-      <SiteMarquee title={selected?.title ?? null} accent={accent} />
+      <SiteMarquee
+        title={selected?.title ?? null}
+        accent={accent}
+        hideOnMobile={mobileOpenSlug === null}
+      />
     </main>
   );
 }

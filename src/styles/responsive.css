@@ -326,6 +326,10 @@
     padding: 8px 0;
   }
 
+  .site-marquee--mobile-hidden {
+    display: none;
+  }
+
   .site-marquee__item {
     font-size: 12px;
   }
@@ -444,6 +448,7 @@
 
   .site-mobile-panel__inner,
   .site-marquee__track,
+  .site-image-skeleton,
   .site-lightbox,
   .site-lightbox__image,
   .site-search-overlay,
@@ -460,6 +465,10 @@
     transition: none;
   }
 
+  .site-image-skeleton {
+    background-image: none;
+  }
+
   .site-row,
   .site-row__title,
   .site-row__type,
@@ -467,6 +476,7 @@
   .site-mobile-row__context,
   .site-mobile-toggle::before,
   .site-mobile-toggle::after,
+  .site-image-skeleton,
   .site-badge,
   .site-card,
   .site-card__image img,

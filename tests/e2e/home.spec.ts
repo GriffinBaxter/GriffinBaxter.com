@@ -1,95 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { gotoFixture, moveMousePath } from "./helpers";
 
-test("long preview text stays clear of the fixed CTA and resets on switch", async ({
-  page,
-}) => {
-  await gotoFixture(page, "/");
-  await page.locator(".site-row").filter({ hasText: "Prof. Longname" }).focus();
-  await expect(page.locator(".site-preview h2")).toContainText(
-    "Prof. Longname",
-  );
-
-  const ctaBefore = await page.locator(".site-preview__cta").boundingBox();
-  expect(ctaBefore).not.toBeNull();
-  if (!ctaBefore) throw new Error("CTA is not visible");
-
-  await page.evaluate(() => {
-    const heading = document.querySelector(".site-preview h2");
-    const summary = document.querySelector(".site-preview__copy p");
-    const context = document.querySelector(
-      ".site-preview__meta-end span:last-child",
-    );
-    if (!heading || !summary || !context) throw new Error("Preview missing");
-    heading.textContent =
-      "An Extraordinarily Long Project Title That Keeps Going Across Several Lines Including Supercalifragilisticexpialidocious";
-    summary.textContent =
-      "This is a deliberately long summary sentence designed to make the preview content taller than its available area so we can verify internal scrolling and a stable CTA. ".repeat(
-        4,
-      );
-    context.textContent = "An unusually long project context that wraps safely";
-  });
-  await page.waitForTimeout(100);
-
-  const geometry = await page.evaluate(() => {
-    const content = document.querySelector<HTMLElement>(
-      ".site-preview__content",
-    );
-    const cta = document.querySelector<HTMLElement>(".site-preview__cta");
-    const inner = document.querySelector<HTMLElement>(".site-preview__inner");
-    if (!content || !cta || !inner) throw new Error("Preview missing");
-    const contentRect = content.getBoundingClientRect();
-    const ctaRect = cta.getBoundingClientRect();
-    const innerRect = inner.getBoundingClientRect();
-    return {
-      scrollHeight: content.scrollHeight,
-      clientHeight: content.clientHeight,
-      contentBottom: contentRect.bottom,
-      ctaTop: ctaRect.top,
-      innerTop: innerRect.top,
-      contentTop: contentRect.top,
-    };
-  });
-  expect(geometry.ctaTop - geometry.contentBottom).toBeGreaterThanOrEqual(7.5);
-  expect(geometry.scrollHeight).toBeGreaterThan(geometry.clientHeight);
-  expect(geometry.innerTop).toBeGreaterThanOrEqual(geometry.contentTop - 1);
-
-  await page.evaluate(() => {
-    const content = document.querySelector<HTMLElement>(
-      ".site-preview__content",
-    );
-    if (content) content.scrollTop = content.scrollHeight;
-  });
-  const bottomGap = await page.evaluate(() => {
-    const content = document.querySelector<HTMLElement>(
-      ".site-preview__content",
-    );
-    const paragraph = document.querySelector(".site-preview__copy p");
-    if (!content || !paragraph) throw new Error("Preview missing");
-    return Math.abs(
-      content.getBoundingClientRect().bottom -
-        paragraph.getBoundingClientRect().bottom,
-    );
-  });
-  expect(bottomGap).toBeLessThanOrEqual(2);
-
-  const ctaAfter = await page.locator(".site-preview__cta").boundingBox();
-  expect(ctaAfter?.y).toBeCloseTo(ctaBefore.y, 1);
-
-  await page
-    .locator(".site-row")
-    .filter({ hasText: "Alpha Web Project" })
-    .focus();
-  await expect(page.locator(".site-preview h2")).toContainText(
-    "Alpha Web Project",
-  );
-  const scrollTop = await page
-    .locator(".site-preview__content")
-    .evaluate((element) => element.scrollTop);
-  expect(scrollTop).toBe(0);
-});
-
-test("preview CTA is stable across projects and desktop sizes", async ({
+test("preview fits without scrolling, keeps 16:9 images, and holds the CTA at the tallest-content position", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -103,45 +15,101 @@ test("preview CTA is stable across projects and desktop sizes", async ({
     const rows = page.locator(".site-row");
     const count = await rows.count();
     const ctaTops: number[] = [];
+    const summaryGaps: number[] = [];
     for (let index = 0; index < count; index += 1) {
       const row = rows.nth(index);
       const title = await row.locator(".site-row__title").textContent();
       if (!title) throw new Error("Missing row title");
+      const label = `${String(viewport.width)}x${String(viewport.height)} ${title}`;
       await row.focus();
-      await expect(page.locator(".site-preview h2")).toHaveText(title);
+      await expect(page.locator(".site-preview__viewport h2")).toHaveText(
+        title,
+      );
       const metrics = await page.evaluate(() => {
         const content = document.querySelector<HTMLElement>(
           ".site-preview__content",
         );
         const cta = document.querySelector<HTMLElement>(".site-preview__cta");
         const inner = document.querySelector<HTMLElement>(
-          ".site-preview__inner",
+          ".site-preview__viewport .site-preview__inner",
         );
-        if (!content || !cta || !inner) throw new Error("Preview missing");
+        const preview = document.querySelector<HTMLElement>(".site-preview");
+        const image = document.querySelector<HTMLElement>(
+          ".site-preview__viewport .site-preview__image",
+        );
+        const summary = document.querySelector<HTMLElement>(
+          ".site-preview__viewport .site-preview__summary",
+        );
+        if (!content || !cta || !inner || !preview || !image || !summary) {
+          throw new Error("Preview missing");
+        }
         const contentRect = content.getBoundingClientRect();
         const ctaRect = cta.getBoundingClientRect();
         const innerRect = inner.getBoundingClientRect();
+        const previewRect = preview.getBoundingClientRect();
+        const imageRect = image.getBoundingClientRect();
+        const summaryRect = summary.getBoundingClientRect();
         return {
           ctaTop: ctaRect.top,
-          gap: ctaRect.top - contentRect.bottom,
+          bottomMargin: previewRect.bottom - ctaRect.bottom,
+          summaryGap: ctaRect.top - summaryRect.bottom,
+          contentGap: ctaRect.top - contentRect.bottom,
+          overflowY: getComputedStyle(content).overflowY,
           scrollable: content.scrollHeight > Math.ceil(content.clientHeight),
+          innerTop: innerRect.top,
           innerBottom: innerRect.bottom,
+          contentTop: contentRect.top,
           contentBottom: contentRect.bottom,
+          imageHeight: imageRect.height,
+          imageRatio: imageRect.width / imageRect.height,
+          imageTop: imageRect.top,
+          imageBottom: imageRect.bottom,
+          imageCenterOffset:
+            imageRect.top +
+            imageRect.height / 2 -
+            (contentRect.top + contentRect.height / 2),
+          contentCenterOffset:
+            contentRect.top +
+            contentRect.height / 2 -
+            (previewRect.top + previewRect.height / 2),
+          ctaGap: getComputedStyle(cta).columnGap,
         };
       });
       ctaTops.push(metrics.ctaTop);
-      expect(metrics.gap).toBeGreaterThanOrEqual(7.4);
-      if (!metrics.scrollable) {
-        expect(metrics.innerBottom).toBeLessThanOrEqual(
-          metrics.contentBottom + 0.6,
-        );
-      }
+      summaryGaps.push(metrics.summaryGap);
+      expect(metrics.bottomMargin, label).toBeGreaterThanOrEqual(12);
+      expect(metrics.summaryGap, label).toBeGreaterThanOrEqual(7.4);
+      expect(metrics.contentGap, label).toBeGreaterThanOrEqual(7.4);
+      expect(metrics.contentGap, label).toBeLessThanOrEqual(10.6);
+      expect(metrics.summaryGap, label).toBeGreaterThanOrEqual(
+        metrics.contentGap - 0.6,
+      );
+      expect(metrics.overflowY).toBe("auto");
+      expect(metrics.scrollable, label).toBe(false);
+      expect(metrics.imageHeight, label).toBeGreaterThan(160);
+      expect(metrics.imageRatio, label).toBeCloseTo(16 / 9, 2);
+      expect(metrics.imageTop, label).toBeGreaterThanOrEqual(
+        metrics.contentTop - 0.6,
+      );
+      expect(metrics.imageBottom, label).toBeLessThanOrEqual(
+        metrics.contentBottom + 0.6,
+      );
+      expect(metrics.imageCenterOffset, label).toBeLessThanOrEqual(1);
+      expect(Math.abs(metrics.contentCenterOffset), label).toBeLessThanOrEqual(
+        30,
+      );
+      expect(metrics.innerTop, label).toBeCloseTo(metrics.contentTop, 1);
+      expect(metrics.innerBottom, label).toBeCloseTo(metrics.contentBottom, 1);
+      expect(metrics.ctaGap).toBe("6px");
     }
     const firstTop = ctaTops[0];
     expect(firstTop).toBeDefined();
     for (const top of ctaTops) {
       expect(top).toBeCloseTo(firstTop ?? 0, 1);
     }
+    const smallestSummaryGap = Math.min(...summaryGaps);
+    expect(smallestSummaryGap).toBeGreaterThanOrEqual(7.4);
+    expect(smallestSummaryGap).toBeLessThanOrEqual(10.6);
   }
 });
 
@@ -155,6 +123,7 @@ test("mobile project list expands inline, toggles closed, and only Open project 
   await expect(page.locator(".site-preview")).toBeHidden();
   await expect(page.locator(".site-mobile-list")).toBeVisible();
   await expect(items).toHaveCount(5);
+  await expect(page.locator(".site-marquee")).toBeHidden();
 
   const first = items.first();
   const firstButton = first.locator(".site-mobile-row");
@@ -177,6 +146,7 @@ test("mobile project list expands inline, toggles closed, and only Open project 
   );
   await expect(page.locator(".site-mobile-open")).toHaveCount(1);
   await expect(page.locator(".site-mobile-item.is-open")).toHaveCount(1);
+  await expect(page.locator(".site-marquee")).toBeVisible();
   expect(page.url()).toBe(beforeUrl);
 
   const second = items.nth(1);
@@ -193,6 +163,7 @@ test("mobile project list expands inline, toggles closed, and only Open project 
   await expect(second.locator(".site-mobile-panel")).toBeVisible();
   await expect(second.locator(".site-mobile-open")).toBeVisible();
   await expect(page.locator(".site-mobile-open")).toHaveCount(1);
+  await expect(page.locator(".site-marquee")).toBeVisible();
   await expect(page.locator(".site-marquee")).toContainText(secondTitle ?? "");
   expect(page.url()).toBe(beforeUrl);
 
@@ -201,6 +172,7 @@ test("mobile project list expands inline, toggles closed, and only Open project 
   await expect(page.locator(".site-mobile-item.is-open")).toHaveCount(0);
   await expect(page.locator(".site-mobile-open")).toHaveCount(0);
   await expect(page.locator(".site-mobile-panel:visible")).toHaveCount(0);
+  await expect(page.locator(".site-marquee")).toBeHidden();
   expect(page.url()).toBe(beforeUrl);
 
   await page
@@ -213,12 +185,15 @@ test("mobile project list expands inline, toggles closed, and only Open project 
   await expect(
     page.locator('.site-mobile-row[aria-expanded="true"]'),
   ).toHaveCount(0);
+  await expect(page.locator(".site-marquee")).toBeHidden();
 
   await items.first().locator(".site-mobile-row").click();
   await expect(page.locator(".site-mobile-item.is-open")).toHaveCount(1);
   await expect(
     page.locator(".site-mobile-item.is-open .site-mobile-row__title"),
   ).toHaveText("Tiny Signal");
+  await expect(page.locator(".site-marquee")).toBeVisible();
+  await expect(page.locator(".site-marquee")).toContainText("Tiny Signal");
 
   await page.locator(".site-mobile-open").click();
   await expect(page).toHaveURL(/\/projects\/beta-game$/);
@@ -227,6 +202,7 @@ test("mobile project list expands inline, toggles closed, and only Open project 
   await gotoFixture(page, "/");
   await expect(page.locator(".site-list")).toBeVisible();
   await expect(page.locator(".site-mobile-list")).toBeHidden();
+  await expect(page.locator(".site-marquee")).toBeVisible();
 });
 
 test("project titles never break mid-word on mobile or desktop", async ({
@@ -316,8 +292,11 @@ test("project titles never break mid-word on mobile or desktop", async ({
 test("pointer-intent triangle protects diagonal travel toward the preview", async ({
   page,
 }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.setViewportSize({ width: 1440, height: 900 });
   await gotoFixture(page, "/");
+  await page.evaluate(() => document.fonts.ready);
+  await page.waitForTimeout(100);
   const layout = await page.evaluate(() => {
     const rows = [...document.querySelectorAll<HTMLElement>(".site-row")].map(
       (element) => {
@@ -372,7 +351,9 @@ test("pointer-intent triangle protects diagonal travel toward the preview", asyn
   await expect(page.locator(".site-row.is-active .site-row__title")).toHaveText(
     startRow.title,
   );
-  await expect(page.locator(".site-preview h2")).toHaveText(startRow.title);
+  await expect(page.locator(".site-preview__viewport h2")).toHaveText(
+    startRow.title,
+  );
 
   await page.mouse.move(targetRow.left + 140, targetRow.centerY);
   await expect(page.locator(".site-row.is-active .site-row__title")).toHaveText(

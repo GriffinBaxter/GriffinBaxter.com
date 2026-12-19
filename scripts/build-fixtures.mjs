@@ -4,7 +4,6 @@ import path from "node:path";
 
 const root = process.cwd();
 const sourceDir = path.join(root, "fixtures", "site-content");
-const targetDir = path.join(root, "src", "content");
 
 const files = fs
   .readdirSync(sourceDir)
@@ -16,16 +15,6 @@ if (files.length === 0) {
   throw new Error(`No fixture Markdown files found in ${sourceDir}`);
 }
 
-fs.mkdirSync(targetDir, { recursive: true });
-for (const existing of fs.readdirSync(targetDir)) {
-  if (existing.endsWith(".md")) {
-    fs.rmSync(path.join(targetDir, existing));
-  }
-}
-for (const file of files) {
-  fs.copyFileSync(path.join(sourceDir, file), path.join(targetDir, file));
-}
-
 const result = spawnSync(
   process.execPath,
   [path.join("node_modules", "next", "dist", "bin", "next"), "build"],
@@ -33,6 +22,7 @@ const result = spawnSync(
     cwd: root,
     env: {
       ...process.env,
+      CONTENT_DIR: sourceDir,
       NEXT_PUBLIC_UPLOADTHING_APP_ID:
         process.env.NEXT_PUBLIC_UPLOADTHING_APP_ID || "fixture-app",
       NEXT_PUBLIC_WEB3FORMS_KEY:

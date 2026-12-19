@@ -348,7 +348,7 @@ export function SiteProjectGallery({ images, title }: Props) {
                 <span>
                   Image {currentIndex + 1} of {total}
                 </span>
-                <span>
+                <span className="site-lightbox__keys">
                   {hasMultiple
                     ? "Use ← and → to move · Esc to close"
                     : "Esc to close"}

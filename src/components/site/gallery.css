@@ -448,6 +448,10 @@
     pointer-events: auto;
     transform: translate(0, -50%);
   }
+
+  .site-lightbox__keys {
+    display: none;
+  }
 }
 
 @media (max-width: 900px) {
@@ -524,6 +528,10 @@
     flex-direction: column;
     gap: 4px;
     font-size: 14px;
+  }
+
+  .site-lightbox__keys {
+    display: none;
   }
 }
 

@@ -247,6 +247,33 @@ test.describe("server-rendered title fitting", () => {
   });
 });
 
+test("images show a loading placeholder until loaded", async ({ page }) => {
+  let releaseImages: (() => void) | undefined;
+  const imagesReady = new Promise<void>((resolve) => {
+    releaseImages = resolve;
+  });
+  await page.route("**/content-media/**", async (route) => {
+    await imagesReady;
+    await route.continue();
+  });
+
+  await page.goto("/projects/alpha-web", { waitUntil: "domcontentloaded" });
+  const heroSkeleton = page.locator(
+    ".site-project__hero-frame .site-image-skeleton",
+  );
+  await expect(heroSkeleton).toBeVisible();
+  await expect(heroSkeleton).not.toHaveClass(/is-hidden/);
+  await expect(heroSkeleton).toHaveAttribute("aria-hidden", "true");
+
+  releaseImages?.();
+  await expect(page.locator(".site-project__hero-frame img")).toHaveAttribute(
+    "data-loaded",
+    "true",
+  );
+  await expect(heroSkeleton).toHaveClass(/is-hidden/);
+  await expect(heroSkeleton).toBeHidden();
+});
+
 test("links appear above Project as primary action buttons", async ({
   page,
 }) => {
@@ -604,6 +631,10 @@ test("gallery lightbox has arrow controls, keyboard navigation and returns focus
   );
   await expect(dialog.locator(".site-lightbox__close")).toBeFocused();
   await expect(dialog.locator(".site-lightbox__arrow")).toHaveCount(2);
+  await expect(dialog.locator(".site-lightbox__keys")).toBeVisible();
+  await expect(dialog.locator(".site-lightbox__keys")).toHaveText(
+    "Use ← and → to move · Esc to close",
+  );
   await dialog.evaluate(async (element) => {
     await Promise.allSettled(
       element.getAnimations().map((animation) => animation.finished),
@@ -695,6 +726,21 @@ test("gallery lightbox has arrow controls, keyboard navigation and returns focus
     "Screenshot 03",
   );
   await expect(gallery.locator(".site-gallery__slide")).toBeFocused();
+});
+
+test("mobile lightbox hides keyboard shortcut hints", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await gotoFixture(page, "/projects/alpha-web");
+  const gallery = page.locator(".site-project__gallery");
+  await gallery.scrollIntoViewIfNeeded();
+  await gallery.locator(".site-gallery__slide").click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  await expect(dialog.locator(".site-lightbox__foot")).toContainText(
+    "Image 1 of 12",
+  );
+  await expect(dialog.locator(".site-lightbox__keys")).toBeHidden();
+  await expect(dialog.locator(".site-lightbox__close")).toBeVisible();
 });
 
 test("single-image gallery hides navigation controls", async ({ page }) => {

@@ -8,9 +8,11 @@ const MARQUEE_SPEED = 65;
 export function SiteMarquee({
   title,
   accent,
+  hideOnMobile = false,
 }: {
   title: string | null;
   accent: string;
+  hideOnMobile?: boolean;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const firstSpanRef = useRef<HTMLSpanElement>(null);
@@ -54,7 +56,7 @@ export function SiteMarquee({
   return (
     <div
       ref={containerRef}
-      className="site-marquee"
+      className={`site-marquee${hideOnMobile ? " site-marquee--mobile-hidden" : ""}`}
       aria-hidden="true"
       style={
         {

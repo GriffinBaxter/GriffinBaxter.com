@@ -21,8 +21,7 @@ function cancelSafeHover(state: SafeHoverState | null) {
 }
 
 function getPreviewTargetRect(preview: HTMLElement): DOMRect {
-  const stage = preview.querySelector<HTMLElement>(".site-preview__stage");
-  return (stage ?? preview).getBoundingClientRect();
+  return preview.getBoundingClientRect();
 }
 
 function pointInSafeTriangle(
