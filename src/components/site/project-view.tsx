@@ -6,6 +6,8 @@ import {
   type SiteProjectPost,
 } from "../../site-data";
 import { siteAccentFor } from "../../site-accents";
+import { getTechFilterGroup } from "../../tech-groups";
+import { SiteBadge } from "./badge";
 import { SiteDisplayTitle } from "./display-title";
 import { SiteImage } from "./image";
 import { SiteProjectGallery } from "./project-gallery";
@@ -21,6 +23,10 @@ export function SiteProjectView({ data, post }: Props) {
   const { project } = post;
   const { previous, next } = getProjectNeighbours(data.projects, project.slug);
   const accent = siteAccentFor(data.projects, project.slug);
+  const techFilters = project.tech.map((tech) => ({
+    tech,
+    group: getTechFilterGroup(tech.slug),
+  }));
 
   return (
     <main
@@ -34,9 +40,12 @@ export function SiteProjectView({ data, post }: Props) {
         </Link>
 
         <header className="site-project__head">
-          <p className="site-kicker">
-            {project.context} · {project.dateLabel}
-          </p>
+          <div className="site-project__kicker-row">
+            <p className="site-kicker">
+              {project.context} · {project.dateLabel}
+            </p>
+            {project.badge ? <SiteBadge badge={project.badge} /> : null}
+          </div>
           <ViewTransition
             name={`project-${project.slug}-title`}
             share={PROJECT_MORPH_SHARE}
@@ -45,10 +54,61 @@ export function SiteProjectView({ data, post }: Props) {
             <SiteDisplayTitle as="h1" text={project.title} />
           </ViewTransition>
           <p className="site-project__summary">{project.summary}</p>
-          <p className="site-project__meta">
-            {project.types.map((type) => type.name).join(" / ")} ·{" "}
-            {project.tech.map((tech) => tech.name).join(" / ")}
-          </p>
+          <div
+            className="site-project__ledger"
+            role="group"
+            aria-label="Filter projects by type and tech"
+          >
+            <div className="site-project__ledger-row">
+              <span className="site-project__ledger-label">Type</span>
+              <div className="site-project__ledger-items">
+                {project.types.map((type) => (
+                  <Link
+                    key={type.slug}
+                    href={`/projects?type=${type.slug}`}
+                    className="site-project__facet"
+                    aria-label={`Show all ${type.name} projects`}
+                  >
+                    <span>{type.name}</span>
+                    <span
+                      className="site-project__facet-arrow"
+                      aria-hidden="true"
+                    >
+                      ↗
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            </div>
+            <div className="site-project__ledger-row">
+              <span className="site-project__ledger-label">Tech</span>
+              <div className="site-project__ledger-items">
+                {techFilters.map(({ tech, group }) => (
+                  <Link
+                    key={tech.slug}
+                    href={`/projects?tech=${group.slug}`}
+                    className="site-project__facet"
+                    aria-label={`Show projects using ${group.name}`}
+                  >
+                    <span
+                      className="site-project__facet-dot"
+                      style={{
+                        backgroundColor: `var(--site-tech-${group.slug})`,
+                      }}
+                      aria-hidden="true"
+                    />
+                    <span>{tech.name}</span>
+                    <span
+                      className="site-project__facet-arrow"
+                      aria-hidden="true"
+                    >
+                      ↗
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </div>
         </header>
 
         <div className="site-project__hero">

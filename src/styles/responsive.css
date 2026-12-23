@@ -375,6 +375,41 @@
     font-size: 18px;
   }
 
+  .site-project__ledger {
+    margin-top: 14px;
+  }
+
+  .site-project__ledger-row {
+    grid-template-columns: 44px minmax(0, 1fr);
+    padding: 2px 0;
+  }
+
+  .site-project__ledger-label {
+    font-size: 10px;
+    letter-spacing: 0.07em;
+  }
+
+  .site-project__ledger-items {
+    gap: 1px 0;
+    margin-left: -6px;
+  }
+
+  .site-project__facet {
+    min-height: 44px;
+    gap: 6px;
+    padding: 0 6px;
+    font-size: 14px;
+  }
+
+  .site-project__facet-arrow {
+    font-size: 11px;
+  }
+
+  .site-project__facet-dot {
+    width: 7px;
+    height: 7px;
+  }
+
   .site-prose {
     font-size: 17px;
   }
@@ -493,7 +528,9 @@
   .site-project__more-label,
   .site-project__more-title,
   .site-project__link,
-  .site-project__link-arrow {
+  .site-project__link-arrow,
+  .site-project__facet,
+  .site-project__facet-arrow {
     transition: none;
   }
 }

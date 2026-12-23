@@ -44,6 +44,13 @@
   padding-bottom: 24px;
 }
 
+.site-project__kicker-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+}
+
 .site-project__head h1 {
   margin: 10px 0 14px;
   font-family: var(--font-unbounded), sans-serif;
@@ -62,14 +69,94 @@
   line-height: 1.5;
 }
 
-.site-project__meta {
-  margin: 14px 0 0;
+.site-project__ledger {
+  margin-top: 16px;
+  border-top: 1px solid var(--site-line);
+}
+
+.site-project__ledger-row {
+  display: grid;
+  grid-template-columns: 66px minmax(0, 1fr);
+  align-items: center;
+  border-bottom: 1px solid var(--site-line);
+  padding: 3px 0;
+}
+
+.site-project__ledger-row:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.site-project__ledger-label {
   color: var(--site-muted);
   font-family: var(--font-jetbrains), monospace;
-  font-size: 14px;
-  letter-spacing: 0.02em;
-  line-height: 1.6;
+  font-size: 11px;
+  letter-spacing: 0.09em;
+  line-height: 1.4;
   text-transform: uppercase;
+}
+
+.site-project__ledger-items {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  margin-left: -8px;
+}
+
+.site-project__facet {
+  display: inline-flex;
+  min-height: 38px;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid transparent;
+  color: var(--site-ink);
+  padding: 0 8px;
+  font-family: var(--font-space-grotesk), sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1.1;
+  text-decoration: none;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease;
+}
+
+.site-project__facet-arrow {
+  color: var(--site-accent);
+  font-family: var(--font-jetbrains), monospace;
+  font-size: 12px;
+  line-height: 1;
+  transition:
+    color 160ms ease,
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-theme="light"] .site-project__facet-arrow {
+  color: color-mix(in oklab, var(--site-accent) 35%, var(--site-ink));
+}
+
+.site-project__facet:hover,
+.site-project__facet:focus-visible {
+  border-color: #0e0e0e;
+  background: var(--site-accent);
+  color: #0e0e0e;
+}
+
+.site-project__facet:hover .site-project__facet-arrow,
+.site-project__facet:focus-visible .site-project__facet-arrow {
+  color: #0e0e0e;
+  transform: translate(2px, -2px);
+}
+
+.site-project__facet-dot {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
+  background-color: var(--site-muted);
 }
 
 .site-project__hero {

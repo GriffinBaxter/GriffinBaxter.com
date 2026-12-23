@@ -96,3 +96,17 @@ export const techGroups: TechGroup[] = [
 export const techGroupBySlug = new Map(
   techGroups.map((group) => [group.slug, group] as const),
 );
+
+const techGroupByTechSlug = new Map<string, TechGroup>(
+  techGroups.flatMap((group) =>
+    group.techSlugs.map((techSlug) => [techSlug, group] as const),
+  ),
+);
+
+export function getTechFilterGroup(techSlug: string): TechGroup {
+  const group = techGroupByTechSlug.get(techSlug);
+  if (!group) {
+    throw new Error(`Unknown tech filter group for tech: ${techSlug}`);
+  }
+  return group;
+}

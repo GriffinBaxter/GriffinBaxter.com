@@ -1,4 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
+import { parseNzDate } from "../../src/format";
+import { recentProjectBadge } from "../../src/project-activity";
 import { gotoFixture } from "./helpers";
 
 async function getTitleFits(page: Page, selector: string) {
@@ -62,6 +64,186 @@ function expectTitlesFit(
     }
   }
 }
+
+test("recent badge sits inline in the kicker row", async ({ page }) => {
+  const expectedBadge = recentProjectBadge(
+    parseNzDate("2026-11-20T09:30:00").toISOString(),
+    parseNzDate("2026-12-10T12:00:00").toISOString(),
+  );
+  await gotoFixture(page, "/projects/alpha-web");
+  const row = page.locator(".site-project__kicker-row");
+  await expect(row.locator(".site-kicker")).toHaveText(
+    "Personal project · 2026",
+  );
+
+  const badge = row.locator(".site-badge");
+  if (expectedBadge) {
+    await expect(badge).toHaveCount(1);
+    await expect(badge).toHaveText(expectedBadge === "new" ? "New" : "Updated");
+    await expect(badge).toHaveClass(new RegExp(`site-badge--${expectedBadge}`));
+    const spacing = await row.evaluate((element) => {
+      const kicker = element.querySelector<HTMLElement>(".site-kicker");
+      const badgeElement = element.querySelector<HTMLElement>(".site-badge");
+      if (!kicker || !badgeElement) throw new Error("Kicker row items missing");
+      const kickerBox = kicker.getBoundingClientRect();
+      const badgeBox = badgeElement.getBoundingClientRect();
+      return {
+        gap: badgeBox.left - kickerBox.right,
+        centerDelta: Math.abs(
+          (badgeBox.top + badgeBox.bottom) / 2 -
+            (kickerBox.top + kickerBox.bottom) / 2,
+        ),
+      };
+    });
+    expect(spacing.gap).toBeGreaterThanOrEqual(0);
+    expect(spacing.gap).toBeLessThanOrEqual(12);
+    expect(spacing.centerDelta).toBeLessThan(2);
+  } else {
+    await expect(badge).toHaveCount(0);
+  }
+
+  await page.setViewportSize({ width: 320, height: 720 });
+  await gotoFixture(page, "/projects/alpha-web");
+  const mobile = await page.evaluate(() => ({
+    documentWidth: document.documentElement.scrollWidth,
+    viewportWidth: window.innerWidth,
+  }));
+  expect(mobile.documentWidth).toBe(mobile.viewportWidth);
+});
+
+test("project type and tech ledger links to filtered projects", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await gotoFixture(page, "/projects/alpha-web");
+  const ledger = page.locator(".site-project__ledger");
+  await expect(ledger).toBeVisible();
+
+  const facets = await ledger.evaluate((element) =>
+    [
+      ...element.querySelectorAll<HTMLAnchorElement>("a.site-project__facet"),
+    ].map((link) => ({
+      text: link.textContent.replace(/\s+/g, " ").trim(),
+      href: link.getAttribute("href"),
+      label: link.getAttribute("aria-label"),
+    })),
+  );
+  expect(facets).toEqual([
+    {
+      text: "Web↗",
+      href: "/projects?type=web",
+      label: "Show all Web projects",
+    },
+    {
+      text: "Tools↗",
+      href: "/projects?type=tools",
+      label: "Show all Tools projects",
+    },
+    {
+      text: "TypeScript↗",
+      href: "/projects?tech=javascript",
+      label: "Show projects using JavaScript / TypeScript",
+    },
+    {
+      text: "HTML↗",
+      href: "/projects?tech=html-css",
+      label: "Show projects using HTML / CSS",
+    },
+    {
+      text: "CSS↗",
+      href: "/projects?tech=html-css",
+      label: "Show projects using HTML / CSS",
+    },
+  ]);
+
+  const web = ledger.getByRole("link", { name: "Show all Web projects" });
+  await web.hover();
+  await page.waitForTimeout(220);
+  const hover = await web.evaluate((element) => ({
+    background: getComputedStyle(element).backgroundColor,
+    color: getComputedStyle(element).color,
+  }));
+  expect(hover.background).not.toBe("rgba(0, 0, 0, 0)");
+  expect(hover.color).toBe("rgb(14, 14, 14)");
+
+  await Promise.all([
+    page.waitForURL(/\/projects\?type=tools$/),
+    ledger.getByRole("link", { name: "Show all Tools projects" }).click(),
+  ]);
+  await expect(
+    page.locator('.site-quick-filters button[aria-pressed="true"]'),
+  ).toHaveText("Tools");
+  await expect(page.locator(".site-card")).toHaveCount(2);
+  await expect(page.locator(".site-card")).toContainText([
+    "Alpha Web Project",
+    "Prof. Longname",
+  ]);
+
+  await gotoFixture(page, "/projects/alpha-web");
+  await Promise.all([
+    page.waitForURL(/\/projects\?tech=javascript$/),
+    page
+      .locator(".site-project__ledger")
+      .getByRole("link", {
+        name: "Show projects using JavaScript / TypeScript",
+      })
+      .click(),
+  ]);
+  await expect(page.locator(".site-filter-trigger.is-active")).toContainText(
+    "Tech",
+  );
+  await expect(page.locator(".site-filter-chip")).toContainText(
+    "JavaScript / TypeScript",
+  );
+  await expect(page.locator(".site-rich-result")).toHaveText("2 of 5 projects");
+  await expect(page.locator(".site-card")).toHaveCount(2);
+  await expect(page.locator(".site-card")).toContainText([
+    "Alpha Web Project",
+    "Epsilon Web Tool",
+  ]);
+
+  await gotoFixture(page, "/projects/alpha-web");
+  const htmlLink = page
+    .locator(".site-project__ledger")
+    .getByRole("link", { name: "Show projects using HTML / CSS" })
+    .first();
+  await htmlLink.focus();
+  await Promise.all([
+    page.waitForURL(/\/projects\?tech=html-css$/),
+    page.keyboard.press("Enter"),
+  ]);
+  await expect(page.locator(".site-filter-chip")).toContainText("HTML / CSS");
+  await expect(page.locator(".site-rich-result")).toHaveText("1 of 5 projects");
+  await expect(page.locator(".site-card")).toHaveCount(1);
+  await expect(page.locator(".site-card")).toContainText("Alpha Web Project");
+});
+
+test("project ledger keeps touch targets and fits on mobile", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await gotoFixture(page, "/projects/alpha-web");
+  const layout = await page.evaluate(() => {
+    const ledger = document.querySelector<HTMLElement>(".site-project__ledger");
+    if (!ledger) throw new Error("Ledger missing");
+    const links = [
+      ...ledger.querySelectorAll<HTMLElement>("a.site-project__facet"),
+    ];
+    return {
+      documentWidth: document.documentElement.scrollWidth,
+      viewportWidth: window.innerWidth,
+      ledgerFits: ledger.scrollWidth <= ledger.clientWidth + 1,
+      linkHeights: links.map((link) => link.getBoundingClientRect().height),
+      linkCount: links.length,
+    };
+  });
+  expect(layout.documentWidth).toBe(layout.viewportWidth);
+  expect(layout.ledgerFits).toBe(true);
+  expect(layout.linkCount).toBe(5);
+  for (const height of layout.linkHeights) {
+    expect(height).toBeGreaterThanOrEqual(44);
+  }
+});
 
 test("project hero frame has equal insets and lists render correctly", async ({
   page,
