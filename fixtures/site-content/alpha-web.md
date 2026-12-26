@@ -2,7 +2,7 @@
 title: "Alpha Web Project"
 summary: "A synthetic web project used to verify project cards, filtering, search and prose rendering."
 context: "Personal project"
-date: "2026-11-20T09:30:00"
+date: "2026-09-01T09:30:00"
 updated: "2026-12-10T12:00:00"
 featuredImage: "fixtureImage1"
 types:

@@ -18,20 +18,22 @@ export interface SiteProfile {
   socials: SiteSocial[];
 }
 
-const profileSchema = z.object({
-  name: z.string().min(1),
-  role: z.string().min(1),
-  location: z.string().min(1),
-  intro: z.string().min(1),
-  socials: z
-    .array(
-      z.object({
-        label: z.string().min(1),
-        url: z.url(),
-      }),
-    )
-    .min(1),
-});
+export const siteProfileSchema = z
+  .object({
+    name: z.string().min(1),
+    role: z.string().min(1),
+    location: z.string().min(1),
+    intro: z.string().min(1),
+    socials: z
+      .array(
+        z.object({
+          label: z.string().min(1),
+          url: z.url(),
+        }),
+      )
+      .min(1),
+  })
+  .strict();
 
 let cached: SiteProfile | null = null;
 
@@ -40,10 +42,13 @@ export function getSiteProfile(): SiteProfile {
 
   const file = path.join(getContentDir(), "_site.md");
   const parsed = readFrontmatterFile(file, "_site.md");
-  const result = profileSchema.safeParse(parsed.data);
+  const result = siteProfileSchema.safeParse(parsed.data);
   if (!result.success) {
     const issues = result.error.issues
-      .map((issue) => `${issue.path.join(".")}: ${issue.message}`)
+      .map(
+        (issue) =>
+          `${issue.path.length > 0 ? `${issue.path.join(".")}: ` : ""}${issue.message}`,
+      )
       .join("; ");
     throw new Error(`Invalid frontmatter in _site.md: ${issues}`);
   }

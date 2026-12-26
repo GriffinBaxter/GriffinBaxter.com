@@ -1,5 +1,13 @@
 const APP_ID = process.env.NEXT_PUBLIC_UPLOADTHING_APP_ID;
-const LOCAL = process.env.NEXT_PUBLIC_CONTENT_SOURCE === "local";
+
+export function isLocalPreviewMode(
+  contentSource: string | undefined = process.env.NEXT_PUBLIC_CONTENT_SOURCE,
+  nodeEnv: string | undefined = process.env.NODE_ENV,
+): boolean {
+  return contentSource === "local" && nodeEnv !== "production";
+}
+
+const LOCAL = isLocalPreviewMode();
 
 export const isLocalPreview = LOCAL;
 

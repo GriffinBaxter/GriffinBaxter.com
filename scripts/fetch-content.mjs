@@ -4,8 +4,8 @@ import path from "node:path";
 import { execFileSync } from "node:child_process";
 
 const TARGET_DIR = path.join(process.cwd(), "src", "content");
-const CONTENT_REPO = process.env.CONTENT_REPO;
-const CONTENT_PAT = process.env.CONTENT_PAT;
+const CONTENT_REPO = process.env.CONTENT_REPO ?? "";
+const CONTENT_PAT = process.env.CONTENT_PAT ?? "";
 const CONTENT_REF = process.env.CONTENT_REF || "main";
 
 async function fetchTarball() {
@@ -14,23 +14,37 @@ async function fetchTarball() {
 
   const headers = {
     Accept: "application/vnd.github+json",
-    Authorization: `Bearer ${CONTENT_PAT}`,
     "User-Agent": "griffinbaxter-content-fetcher",
   };
-  let url = `https://api.github.com/repos/${CONTENT_REPO}/tarball/${encodeURIComponent(CONTENT_REF)}`;
+  const apiOrigin = "https://api.github.com";
+  let url = `${apiOrigin}/repos/${CONTENT_REPO}/tarball/${encodeURIComponent(CONTENT_REF)}`;
   let response;
 
   for (let redirects = 0; redirects < 5; redirects += 1) {
-    response = await fetch(url, { headers, redirect: "manual" });
+    const requestHeaders = new Headers(headers);
+    if (new URL(url).origin === apiOrigin) {
+      requestHeaders.set("Authorization", `Bearer ${CONTENT_PAT}`);
+    }
+    response = await fetch(url, {
+      headers: requestHeaders,
+      redirect: "manual",
+    });
     if (![301, 302, 303, 307, 308].includes(response.status)) break;
     const location = response.headers.get("location");
     if (!location) throw new Error("GitHub tarball redirect had no location");
-    url = new URL(location, url).toString();
+    await response.body?.cancel();
+    const nextUrl = new URL(location, url);
+    if (nextUrl.protocol !== "https:") {
+      throw new Error(
+        `GitHub tarball redirect must use HTTPS: ${nextUrl.href}`,
+      );
+    }
+    url = nextUrl.href;
   }
 
   if (!response?.ok) {
     throw new Error(
-      `GitHub tarball error (${String(response?.status)} ${response?.statusText ?? ""}): ${await response?.text()}`,
+      `GitHub tarball error (${String(response?.status)} ${response?.statusText ?? ""}): ${String(await response?.text())}`,
     );
   }
 
@@ -90,7 +104,9 @@ async function main() {
   }
 }
 
-main().catch((error) => {
+try {
+  await main();
+} catch (error) {
   console.error("[fetch-content] Fatal error:", error);
   process.exitCode = 1;
-});
+}

@@ -29,6 +29,41 @@ test("search index loads lazily and keyboard slash opens search", async ({
   );
 });
 
+test("text search ranks relevance ahead of recency", async ({ page }) => {
+  await gotoFixture(page, "/");
+  await page.keyboard.press("/");
+  const input = page.getByPlaceholder("Search projects, tech, or year");
+  await expect(input).toBeVisible();
+  await input.fill("fixture");
+  await expect(page.locator(".site-search-item").first()).toContainText(
+    "Delta Renderer",
+  );
+});
+
+test("search focus stays inside the dialog while the index loads", async ({
+  page,
+}) => {
+  const gate = Promise.withResolvers<boolean>();
+  await page.route("**/search-index.json", async (route) => {
+    await gate.promise;
+    await route.continue();
+  });
+
+  await gotoFixture(page, "/");
+  await page.getByRole("button", { name: "Search projects" }).click();
+  const dialog = page.locator(".site-search-dialog");
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toBeFocused();
+  expect(
+    await page
+      .locator(".site-top")
+      .evaluate((element) => element.closest("[inert]") !== null),
+  ).toBe(true);
+
+  gate.resolve(true);
+  await expect(page.locator(".site-search-input")).toBeFocused();
+});
+
 test("search index payload stays compact", async ({ request }) => {
   const response = await request.get("/search-index.json");
   expect(response.ok()).toBe(true);

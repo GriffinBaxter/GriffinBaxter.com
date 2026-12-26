@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { parseNzDate } from "../../src/format";
 import { recentProjectBadge } from "../../src/project-activity";
+import { FIXTURE_NOW } from "./fixture-clock";
 import { gotoFixture } from "./helpers";
 
 async function getTitleFits(page: Page, selector: string) {
@@ -65,22 +66,45 @@ function expectTitlesFit(
   }
 }
 
-test("recent badge sits inline in the kicker row", async ({ page }) => {
-  const expectedBadge = recentProjectBadge(
-    parseNzDate("2026-11-20T09:30:00").toISOString(),
-    parseNzDate("2026-12-10T12:00:00").toISOString(),
-  );
-  await gotoFixture(page, "/projects/alpha-web");
-  const row = page.locator(".site-project__kicker-row");
-  await expect(row.locator(".site-kicker")).toHaveText(
-    "Personal project · 2026",
-  );
+test("recent badges sit inline in the kicker row", async ({ page }) => {
+  const now = Date.parse(FIXTURE_NOW);
+  const badgeCases = [
+    {
+      path: "/projects/alpha-web",
+      kicker: "Personal project · 2026",
+      expected: "updated" as const,
+      date: "2026-09-01T09:30:00",
+      updated: "2026-12-10T12:00:00",
+    },
+    {
+      path: "/projects/beta-game",
+      kicker: "Game jam · 2026",
+      expected: "new" as const,
+      date: "2026-11-25T18:00:00",
+      updated: "2026-12-01T11:15:00",
+    },
+  ];
 
-  const badge = row.locator(".site-badge");
-  if (expectedBadge) {
+  for (const badgeCase of badgeCases) {
+    const expectedBadge = recentProjectBadge(
+      parseNzDate(badgeCase.date).toISOString(),
+      parseNzDate(badgeCase.updated).toISOString(),
+      now,
+    );
+    expect(expectedBadge).toBe(badgeCase.expected);
+
+    await gotoFixture(page, badgeCase.path);
+    const row = page.locator(".site-project__kicker-row");
+    await expect(row.locator(".site-kicker")).toHaveText(badgeCase.kicker);
+
+    const badge = row.locator(".site-badge");
     await expect(badge).toHaveCount(1);
-    await expect(badge).toHaveText(expectedBadge === "new" ? "New" : "Updated");
-    await expect(badge).toHaveClass(new RegExp(`site-badge--${expectedBadge}`));
+    await expect(badge).toHaveText(
+      badgeCase.expected === "new" ? "New" : "Updated",
+    );
+    await expect(badge).toHaveClass(
+      new RegExp(`site-badge--${badgeCase.expected}`),
+    );
     const spacing = await row.evaluate((element) => {
       const kicker = element.querySelector<HTMLElement>(".site-kicker");
       const badgeElement = element.querySelector<HTMLElement>(".site-badge");
@@ -98,8 +122,6 @@ test("recent badge sits inline in the kicker row", async ({ page }) => {
     expect(spacing.gap).toBeGreaterThanOrEqual(0);
     expect(spacing.gap).toBeLessThanOrEqual(12);
     expect(spacing.centerDelta).toBeLessThan(2);
-  } else {
-    await expect(badge).toHaveCount(0);
   }
 
   await page.setViewportSize({ width: 320, height: 720 });

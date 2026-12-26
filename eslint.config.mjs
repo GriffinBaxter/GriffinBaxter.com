@@ -8,17 +8,24 @@ export default defineConfig(
   eslint.configs.recommended,
   tseslint.configs.strictTypeChecked,
   tseslint.configs.stylistic,
-  globalIgnores([
-    ".next-e2e/**",
-    "eslint.config.mjs",
-    "postcss.config.cjs",
-    "prettier.config.cjs",
-    "scripts/**",
-  ]),
+  globalIgnores([".next-e2e/**", "eslint.config.mjs"]),
   {
     languageOptions: {
       parserOptions: {
         projectService: true,
+      },
+    },
+  },
+  {
+    files: ["scripts/**/*.mjs"],
+    languageOptions: {
+      globals: {
+        Buffer: "readonly",
+        Headers: "readonly",
+        URL: "readonly",
+        console: "readonly",
+        fetch: "readonly",
+        process: "readonly",
       },
     },
   },

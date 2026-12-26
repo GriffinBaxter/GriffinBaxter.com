@@ -1,5 +1,6 @@
 import path from "node:path";
 import { defineConfig, devices } from "@playwright/test";
+import { FIXTURE_NOW } from "./tests/e2e/fixture-clock";
 
 const port = 3100;
 const baseURL = `http://127.0.0.1:${String(port)}`;
@@ -28,6 +29,7 @@ export default defineConfig({
     reuseExistingServer: false,
     timeout: 120_000,
     env: {
+      CONTENT_NOW: FIXTURE_NOW,
       CONTENT_SOURCE: "local",
       LOCAL_CONTENT_DIR: path.resolve("fixtures", "site-content"),
       NEXT_DIST_DIR: ".next-e2e",

@@ -8,15 +8,22 @@ import {
   type ReactNode,
   type RefCallback,
 } from "react";
+import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { FaCheck, FaChevronDown, FaXmark } from "react-icons/fa6";
 import type { ProjectType } from "../../models";
 import type { TechGroup } from "../../tech-groups";
+import { useDialogFocus } from "./use-dialog-focus";
 import "./project-filter-bar.css";
 
 export type ProjectSort = "activity" | "published";
 
 type MenuId = "tech" | "sort";
+
+interface OpenMenu {
+  id: MenuId;
+  modal: boolean;
+}
 
 interface Props {
   techGroups: TechGroup[];
@@ -39,6 +46,7 @@ interface FilterMenuProps {
   mobileTriggerLabel: string;
   count: number;
   open: boolean;
+  modal: boolean;
   align?: "left" | "right";
   onToggle: () => void;
   onClose: () => void;
@@ -53,6 +61,7 @@ function FilterMenu({
   mobileTriggerLabel,
   count,
   open,
+  modal,
   align = "left",
   onToggle,
   onClose,
@@ -60,6 +69,79 @@ function FilterMenu({
   children,
 }: FilterMenuProps) {
   const active = open || count > 0;
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  useDialogFocus(open && modal, dialogRef, closeRef);
+
+  const menuContent = (
+    <>
+      <div className="site-filter-menu__mobile-head">
+        <span>{label}</span>
+        <button
+          ref={closeRef}
+          type="button"
+          onClick={onClose}
+          aria-label="Close filters"
+          className="site-filter-menu__close"
+        >
+          <FaXmark aria-hidden="true" />
+        </button>
+      </div>
+      <div className="site-filter-menu__body">{children}</div>
+      <div className="site-filter-menu__mobile-foot">
+        <button
+          type="button"
+          onClick={onClose}
+          className="site-filter-menu__done"
+        >
+          Done
+        </button>
+      </div>
+    </>
+  );
+
+  const menuClassName = `site-filter-menu ${
+    align === "right" ? "site-filter-menu--right" : ""
+  }`;
+
+  let overlay: ReactNode = null;
+  if (open) {
+    overlay = modal ? (
+      createPortal(
+        <>
+          <div
+            className="site-filter-backdrop"
+            data-modal-backdrop=""
+            aria-hidden="true"
+            onClick={onClose}
+          />
+          <div
+            ref={dialogRef}
+            id={id}
+            role="dialog"
+            aria-modal="true"
+            aria-label={label}
+            tabIndex={-1}
+            className={menuClassName}
+          >
+            {menuContent}
+          </div>
+        </>,
+        document.body,
+      )
+    ) : (
+      <>
+        <div
+          className="site-filter-backdrop"
+          aria-hidden="true"
+          onClick={onClose}
+        />
+        <div id={id} role="group" aria-label={label} className={menuClassName}>
+          {menuContent}
+        </div>
+      </>
+    );
+  }
 
   return (
     <div className="site-filter-field">
@@ -88,45 +170,7 @@ function FilterMenu({
         </span>
       </button>
 
-      {open ? (
-        <>
-          <div
-            className="site-filter-backdrop"
-            aria-hidden="true"
-            onClick={onClose}
-          />
-          <div
-            id={id}
-            role="group"
-            aria-label={label}
-            className={`site-filter-menu ${
-              align === "right" ? "site-filter-menu--right" : ""
-            }`}
-          >
-            <div className="site-filter-menu__mobile-head">
-              <span>{label}</span>
-              <button
-                type="button"
-                onClick={onClose}
-                aria-label="Close filters"
-                className="site-filter-menu__close"
-              >
-                <FaXmark aria-hidden="true" />
-              </button>
-            </div>
-            <div className="site-filter-menu__body">{children}</div>
-            <div className="site-filter-menu__mobile-foot">
-              <button
-                type="button"
-                onClick={onClose}
-                className="site-filter-menu__done"
-              >
-                Done
-              </button>
-            </div>
-          </div>
-        </>
-      ) : null}
+      {overlay}
     </div>
   );
 }
@@ -269,7 +313,7 @@ export default function SiteProjectFilterBar({
   onClear,
   onSortChange,
 }: Props) {
-  const [openMenu, setOpenMenu] = useState<MenuId | null>(null);
+  const [openMenu, setOpenMenu] = useState<OpenMenu | null>(null);
   const barRef = useRef<HTMLDivElement>(null);
   const triggerRefs = useRef<Record<MenuId, HTMLButtonElement | null>>({
     tech: null,
@@ -284,12 +328,16 @@ export default function SiteProjectFilterBar({
 
   useEffect(() => {
     if (!openMenu) return;
-    const current = openMenu;
+    const current = openMenu.id;
 
     const handlePointerDown = (event: PointerEvent) => {
-      if (!barRef.current?.contains(event.target as Node)) {
-        setOpenMenu(null);
+      const target = event.target;
+      if (!(target instanceof Node)) return;
+      if (barRef.current?.contains(target)) return;
+      if (target instanceof Element && target.closest(".site-filter-menu")) {
+        return;
       }
+      setOpenMenu(null);
     };
 
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -307,15 +355,25 @@ export default function SiteProjectFilterBar({
   }, [openMenu]);
 
   const closeMenu = () => {
-    if (openMenu) triggerRefs.current[openMenu]?.focus();
+    if (openMenu) triggerRefs.current[openMenu.id]?.focus();
     setOpenMenu(null);
   };
 
   const toggleMenu = (menu: MenuId) => {
-    setOpenMenu((current) => (current === menu ? null : menu));
+    setOpenMenu((current) =>
+      current?.id === menu
+        ? null
+        : {
+            id: menu,
+            modal: window.matchMedia("(max-width: 700px)").matches,
+          },
+    );
   };
 
   const panelId = (menu: MenuId) => `${baseId}-${menu}`;
+  const techMenuOpen = openMenu?.id === "tech";
+  const sortMenuOpen = openMenu?.id === "sort";
+  const menuModal = openMenu?.modal === true;
   const sortLabel = sort === "published" ? "Published" : "Activity";
   const countLabel = hasFilters
     ? `${String(resultCount)} of ${String(totalCount)}`
@@ -333,7 +391,8 @@ export default function SiteProjectFilterBar({
           triggerLabel="Tech"
           mobileTriggerLabel="Tech"
           count={selectedTech.length}
-          open={openMenu === "tech"}
+          open={techMenuOpen}
+          modal={techMenuOpen && menuModal}
           onToggle={() => {
             toggleMenu("tech");
           }}
@@ -367,7 +426,8 @@ export default function SiteProjectFilterBar({
           triggerLabel={`Sort: ${sortLabel}`}
           mobileTriggerLabel="Sort"
           count={0}
-          open={openMenu === "sort"}
+          open={sortMenuOpen}
+          modal={sortMenuOpen && menuModal}
           align="right"
           onToggle={() => {
             toggleMenu("sort");

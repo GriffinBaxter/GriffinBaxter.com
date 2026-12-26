@@ -2,8 +2,8 @@
 title: "Tiny Signal"
 summary: "A small game jam fixture used to verify Games filtering and compact search results."
 context: "Game jam"
-date: "2025-07-12T18:00:00"
-updated: "2025-07-20T11:15:00"
+date: "2026-11-25T18:00:00"
+updated: "2026-12-01T11:15:00"
 featuredImage: "fixtureImage1"
 types:
   - games

@@ -33,6 +33,31 @@ describe("New Zealand date parsing", () => {
     );
     expect(formatYear("2026-06-15T00:00:00.000Z")).toBe("2026");
   });
+
+  it("accepts explicit ISO offsets and fractional seconds", () => {
+    expect(parseNzDate("2026-06-15T12:00:00+12:00").toISOString()).toBe(
+      "2026-06-15T00:00:00.000Z",
+    );
+    expect(parseNzDate("2026-06-15T00:00:00.500Z").toISOString()).toBe(
+      "2026-06-15T00:00:00.500Z",
+    );
+    expect(parseNzDate("2026-06-15 12:00").toISOString()).toBe(
+      "2026-06-15T00:00:00.000Z",
+    );
+  });
+
+  it("rejects impossible dates and unrecognised formats", () => {
+    for (const value of [
+      "2026-02-30T12:00:00",
+      "2026-13-01T12:00:00",
+      "2026-06-15T25:00:00",
+      "2026-06-15",
+      "15 June 2026 12:00",
+      "2026-02-30T00:00:00Z",
+    ]) {
+      expect(Number.isNaN(parseNzDate(value).getTime()), value).toBe(true);
+    }
+  });
 });
 
 describe("project activity", () => {

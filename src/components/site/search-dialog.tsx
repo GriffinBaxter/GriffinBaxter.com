@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { Command } from "cmdk";
@@ -26,7 +26,13 @@ export function SiteSearchDialog({ open, onClose, index, failed }: Props) {
   const parsed = useMemo(() => parseSearch(query), [query]);
   const activeType = parsed.typeSlug ?? type;
 
-  useDialogFocus(open && index !== null, dialogRef, inputRef);
+  useDialogFocus(open, dialogRef, inputRef);
+
+  useEffect(() => {
+    if (open && index) {
+      inputRef.current?.focus();
+    }
+  }, [index, open]);
 
   const results = useMemo(() => {
     if (!index) return [];
@@ -40,26 +46,13 @@ export function SiteSearchDialog({ open, onClose, index, failed }: Props) {
     if (parsed.year) {
       pool = pool.filter((project) => project.year === parsed.year);
     }
-    if (parsed.search) {
-      const fuse = new Fuse(pool, {
-        keys: [
-          { name: "title", weight: 3 },
-          { name: "summary", weight: 2 },
-          { name: "context", weight: 1.4 },
-          { name: "types.name", weight: 1.2 },
-          { name: "tech.name", weight: 1 },
-          { name: "year", weight: 0.7 },
-          { name: "dateLabel", weight: 0.7 },
-        ],
-        threshold: 0.36,
-        ignoreLocation: true,
-      });
-      pool = fuse.search(parsed.search).map((result) => result.item);
-    }
     const recentRank = new Map(
-      recentSlugs.map((slug, index) => [slug, index] as const),
+      recentSlugs.map((slug, position) => [slug, position] as const),
     );
-    return [...pool].sort((a, b) => {
+    const byRecency = (
+      a: SiteSearchIndex["projects"][number],
+      b: SiteSearchIndex["projects"][number],
+    ) => {
       const aRank = recentRank.get(a.slug);
       const bRank = recentRank.get(b.slug);
       if (aRank !== undefined || bRank !== undefined) {
@@ -68,7 +61,28 @@ export function SiteSearchDialog({ open, onClose, index, failed }: Props) {
         return aRank - bRank;
       }
       return b.activity - a.activity;
+    };
+    if (!parsed.search) return [...pool].sort(byRecency);
+    const fuse = new Fuse(pool, {
+      includeScore: true,
+      keys: [
+        { name: "title", weight: 3 },
+        { name: "summary", weight: 2 },
+        { name: "context", weight: 1.4 },
+        { name: "types.name", weight: 1.2 },
+        { name: "tech.name", weight: 1 },
+        { name: "year", weight: 0.7 },
+        { name: "dateLabel", weight: 0.7 },
+      ],
+      threshold: 0.36,
+      ignoreLocation: true,
     });
+    return fuse
+      .search(parsed.search)
+      .sort(
+        (a, b) => (a.score ?? 0) - (b.score ?? 0) || byRecency(a.item, b.item),
+      )
+      .map((result) => result.item);
   }, [activeType, index, parsed.search, parsed.year]);
 
   if (!open) return null;
@@ -87,6 +101,7 @@ export function SiteSearchDialog({ open, onClose, index, failed }: Props) {
         role="dialog"
         aria-modal="true"
         aria-label="Search the project archive"
+        tabIndex={-1}
       >
         <div className="site-search-top">
           <p className="site-search-kicker">Search the archive</p>

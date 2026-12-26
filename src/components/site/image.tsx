@@ -42,7 +42,6 @@ export function SiteImage({
         fill
         sizes={sizes}
         preload={preload}
-        loading={preload ? "eager" : "lazy"}
         unoptimized={isLocalPreview}
         className={["site-image", className].filter(Boolean).join(" ")}
         style={{ objectFit }}

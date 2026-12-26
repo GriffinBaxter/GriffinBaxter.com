@@ -1,9 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
-import { Marked, type Tokens } from "marked";
 import { z } from "zod";
 import type { PostDetails, ProjectLink } from "./models";
-import { uploadThingUrl } from "./images";
+import { contentNow } from "./clock";
 import {
   applyPendingOverrides,
   getContentDir,
@@ -12,6 +11,7 @@ import {
 import { recentProjectBadge, sortProjectsByActivity } from "./project-activity";
 import { parseNzDate } from "./format";
 import { readFrontmatterFile } from "./frontmatter";
+import { renderMarkdown } from "./markdown";
 import { getProjectType, projectTypeSlugs } from "./project-types";
 import { getTech, techSlugs } from "./tech-groups";
 
@@ -37,7 +37,10 @@ const linkSchema = z.object({
 const uniqueStrings = (values: string[]) =>
   new Set(values).size === values.length;
 
-const frontmatterSchema = z
+const validDateMessage =
+  "Expected a valid NZ local timestamp or ISO timestamp with an offset";
+
+export const projectFrontmatterSchema = z
   .object({
     title: z.string().min(1),
     summary: z.string().min(1),
@@ -47,14 +50,14 @@ const frontmatterSchema = z
       .union([z.string(), z.date()])
       .refine(
         (date) => !Number.isNaN(parseNzDate(date).getTime()),
-        "Expected a valid date",
+        validDateMessage,
       )
       .transform((date) => parseNzDate(date).toISOString()),
     updated: z
       .union([z.string(), z.date()])
       .refine(
         (date) => !Number.isNaN(parseNzDate(date).getTime()),
-        "Expected a valid date",
+        validDateMessage,
       )
       .transform((date) => parseNzDate(date).toISOString())
       .optional(),
@@ -70,6 +73,7 @@ const frontmatterSchema = z
     links: z.array(linkSchema).optional(),
     gallery: z.array(z.string().min(1)).default([]),
   })
+  .strict()
   .superRefine((data, ctx) => {
     if (data.updated && Date.parse(data.updated) < Date.parse(data.date)) {
       ctx.addIssue({
@@ -79,38 +83,6 @@ const frontmatterSchema = z
       });
     }
   });
-
-function renderMarkdown(markdown: string): string {
-  const instance = new Marked();
-
-  instance.use({
-    renderer: {
-      link(
-        this: { parser: { parseInline: (tokens: Tokens.Generic[]) => string } },
-        token: Tokens.Link,
-      ) {
-        const text = this.parser.parseInline(token.tokens);
-        const target = token.href.startsWith("http")
-          ? ' target="_blank" rel="noreferrer noopener"'
-          : "";
-        return `<a href="${token.href}"${target}>${text}</a>`;
-      },
-      image(token: Tokens.Image) {
-        const src = token.href.startsWith("ut:")
-          ? uploadThingUrl(token.href.slice(3))
-          : token.href.startsWith("local:")
-            ? uploadThingUrl(token.href)
-            : token.href;
-        return `<img src="${src}" alt="${token.text || "Post image"}" loading="lazy" decoding="async" />`;
-      },
-      hr() {
-        return "<hr />";
-      },
-    },
-  });
-
-  return instance.parse(markdown) as string;
-}
 
 let cachedContent: ProjectPost[] | null = null;
 let cachedBySlug: Map<string, ProjectPost> | null = null;
@@ -131,7 +103,7 @@ function getContent(): ProjectPost[] {
     throw new Error(`No Markdown files found in ${contentDir}`);
   }
 
-  const now = Date.now();
+  const now = contentNow();
   const content = fileNames
     .map((fileName) => {
       const slug = fileName.slice(0, -3);
@@ -150,11 +122,14 @@ function getContent(): ProjectPost[] {
         rawData as Record<string, unknown>,
         parsed.content,
       );
-      const result = frontmatterSchema.safeParse(overridden.data);
+      const result = projectFrontmatterSchema.safeParse(overridden.data);
 
       if (!result.success) {
         const issues = result.error.issues
-          .map((issue) => `${issue.path.join(".")}: ${issue.message}`)
+          .map(
+            (issue) =>
+              `${issue.path.length > 0 ? `${issue.path.join(".")}: ` : ""}${issue.message}`,
+          )
           .join("; ");
         throw new Error(`Invalid frontmatter in ${fileName}: ${issues}`);
       }

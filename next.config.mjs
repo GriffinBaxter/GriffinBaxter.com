@@ -16,7 +16,7 @@ if (process.env.SKIP_ENV_VALIDATION !== "1") {
 
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
-  { key: "X-Frame-Options", value: "SAMEORIGIN" },
+  { key: "X-Frame-Options", value: "DENY" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   {
     key: "Permissions-Policy",
@@ -28,6 +28,28 @@ const securityHeaders = [
     value: "max-age=31536000",
   },
 ];
+
+const isDevelopment = process.env.NODE_ENV === "development";
+const uploadThingAppId = process.env.NEXT_PUBLIC_UPLOADTHING_APP_ID || "";
+const uploadThingSource = uploadThingAppId
+  ? `https://${uploadThingAppId}.ufs.sh`
+  : "https://*.ufs.sh";
+
+const contentSecurityPolicy = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline'${isDevelopment ? " 'unsafe-eval'" : ""}`,
+  "style-src 'self' 'unsafe-inline'",
+  `img-src 'self' data: blob: ${uploadThingSource}`,
+  "font-src 'self'",
+  `connect-src 'self' https://api.web3forms.com${isDevelopment ? " ws: wss:" : ""}`,
+  "frame-src https://www.youtube.com https://www.youtube-nocookie.com",
+  "media-src 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+  ...(isDevelopment ? [] : ["upgrade-insecure-requests"]),
+].join("; ");
 
 /** @type {import("next").NextConfig} */
 const config = {
@@ -50,7 +72,10 @@ const config = {
     return Promise.resolve([
       {
         source: "/(.*)",
-        headers: securityHeaders,
+        headers: [
+          ...securityHeaders,
+          { key: "Content-Security-Policy", value: contentSecurityPolicy },
+        ],
       },
     ]);
   },

@@ -237,7 +237,7 @@ export function ProjectsExplorer({ projects, techGroups, types }: Props) {
               <SiteProjectCard
                 project={project}
                 accent={siteAccentFor(projects, project.slug)}
-                preload={index < 3}
+                preload={index === 0}
               />
             </div>
           ))}

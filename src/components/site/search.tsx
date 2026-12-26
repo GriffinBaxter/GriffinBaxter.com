@@ -61,6 +61,13 @@ export function SiteSearch() {
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "/") {
+        if (event.metaKey || event.ctrlKey || event.altKey) return;
+        if (
+          open ||
+          document.querySelector('[role="dialog"][aria-modal="true"]')
+        ) {
+          return;
+        }
         const active = document.activeElement;
         const typing =
           active instanceof HTMLElement &&
@@ -101,8 +108,10 @@ export function SiteSearch() {
         }}
         onPointerEnter={load}
         onFocus={load}
+        aria-label="Search projects"
         aria-haspopup="dialog"
         aria-expanded={open}
+        aria-keyshortcuts="/"
       >
         <span className="site-search-trigger__label">Search</span> <kbd>/</kbd>
         <span className="site-search-trigger__icon" aria-hidden="true" />

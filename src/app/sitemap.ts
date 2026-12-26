@@ -5,12 +5,16 @@ import { SITE_URL } from "../site";
 export default function sitemap(): MetadataRoute.Sitemap {
   const projects = getAllProjects().map((project) => ({
     url: `${SITE_URL}/projects/${project.slug}`,
-    lastModified: new Date(project.date),
+    lastModified: new Date(project.updated ?? project.date),
     changeFrequency: "monthly" as const,
     priority: 0.7,
   }));
 
-  const latestUpdate = projects[0]?.lastModified;
+  const latestUpdate = projects.reduce<Date | undefined>(
+    (latest, project) =>
+      !latest || project.lastModified > latest ? project.lastModified : latest,
+    undefined,
+  );
 
   return [
     {

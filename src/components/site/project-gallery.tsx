@@ -273,6 +273,7 @@ export function SiteProjectGallery({ images, title }: Props) {
               role="dialog"
               aria-modal="true"
               aria-label={`${title} image ${String(currentIndex + 1)} of ${String(total)}`}
+              tabIndex={-1}
             >
               <div className="site-lightbox__bar">
                 <span>
