@@ -34,6 +34,7 @@
   --site-tech-java: oklch(59.939% 0.191 335.171);
   --site-tech-javascript: oklch(89.172% 0.045 71.47);
   --site-tech-kotlin: oklch(42.551% 0.161 282.339);
+  --site-tech-powershell: oklch(58% 0.18 253);
   --site-tech-python: oklch(88.127% 0.085 214.515);
   --site-tech-sql: oklch(80.494% 0.077 197.823);
 }
@@ -71,6 +72,7 @@
   --site-tech-java: oklch(77% 0.152 181.912);
   --site-tech-javascript: oklch(82% 0.189 84.429);
   --site-tech-kotlin: oklch(52% 0.2 354.308);
+  --site-tech-powershell: oklch(74% 0.14 253);
   --site-tech-python: oklch(74% 0.16 232.661);
   --site-tech-sql: oklch(76% 0.177 163.223);
 }

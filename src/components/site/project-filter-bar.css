@@ -241,6 +241,10 @@
   background-color: var(--site-tech-kotlin);
 }
 
+.site-filter-dot--powershell {
+  background-color: var(--site-tech-powershell);
+}
+
 .site-filter-dot--python {
   background-color: var(--site-tech-python);
 }

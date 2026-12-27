@@ -6,7 +6,7 @@ import { getSiteData } from "../site-data";
 import { SITE_URL } from "../site";
 
 export const metadata = pageMetadata({
-  title: "Griffin Baxter - Full-Stack Software Engineer",
+  title: "Griffin Baxter - Software Engineer",
   path: "/",
 });
 

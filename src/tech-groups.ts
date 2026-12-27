@@ -10,6 +10,7 @@ export const techDefinitions = {
   javascript: { name: "JavaScript" },
   typescript: { name: "TypeScript" },
   kotlin: { name: "Kotlin" },
+  powershell: { name: "PowerShell" },
   python: { name: "Python" },
   sql: { name: "SQL" },
 } as const;
@@ -78,6 +79,12 @@ export const techGroups: TechGroup[] = [
     name: "Kotlin",
     techSlugs: ["kotlin"],
     dotClass: "site-filter-dot--kotlin",
+  },
+  {
+    slug: "powershell",
+    name: "PowerShell",
+    techSlugs: ["powershell"],
+    dotClass: "site-filter-dot--powershell",
   },
   {
     slug: "python",
